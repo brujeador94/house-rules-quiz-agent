@@ -17,7 +17,9 @@ import { PROMPT_VERSION } from './agent/prompts.ts';
 import type { Random } from './agent/random.ts';
 import type { Config } from './config.ts';
 import { Problem, type ProblemCode } from './domain/problem.ts';
+import { demoRoutes } from './http/demo-routes.ts';
 import { guestRoutes } from './http/guest-routes.ts';
+import { quizLinks } from './http/quiz-link.ts';
 import { staffRoutes } from './http/staff-routes.ts';
 import { createModelChain } from './llm/chain.ts';
 import { connectLangfuse } from './observability/langfuse.ts';
@@ -158,7 +160,7 @@ export async function buildApp(options: {
     openapi: {
       info: {
         title: 'House rules quiz agent',
-        version: '1.4.2',
+        version: '1.4.3',
         description: 'Turns the house rules of a building into a scored quiz for guests.',
       },
       components: {
@@ -210,6 +212,7 @@ export async function buildApp(options: {
     gold: readGoldResult(),
     now,
   };
+  const createLink = quizLinks({ db, quizzes, publicUrl: config.publicUrl, linkDays: config.linkDays, now });
   await app.register(
     staffRoutes({
       db,
@@ -220,12 +223,12 @@ export async function buildApp(options: {
       staffApiKey: config.staffApiKey,
       allowedRulesHosts: config.allowedRulesHosts,
       strategy: config.strategy,
-      publicUrl: config.publicUrl,
-      linkDays: config.linkDays,
+      createLink,
       now,
     }),
     { prefix: '/v1/staff' },
   );
+  await app.register(demoRoutes({ db, publicDemo: config.publicDemo, createLink }), { prefix: '/v1/demo' });
 
   app.get(
     '/health',
@@ -253,7 +256,7 @@ export async function buildApp(options: {
   for (const font of ['jost', 'jost-italic', 'hanken-grotesk', 'space-mono']) {
     pages[`/assets/${font}.woff2`] = `fonts/${font}.woff2`;
   }
-  for (const script of ['quiz', 'desk', 'guests', 'monitor', 'staff', 'shared']) {
+  for (const script of ['home', 'quiz', 'desk', 'guests', 'monitor', 'staff', 'shared']) {
     pages[`/assets/${script}.js`] = `dist/web/${script}.js`;
   }
   for (const [path, file] of Object.entries(pages)) {

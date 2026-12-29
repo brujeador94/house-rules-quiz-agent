@@ -2,13 +2,16 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { finalScore } from '../src/domain/scoring.ts';
 import type {
+  DemoBuilding,
   GuestLineReply,
   GuestSession,
+  InvitationReply,
   MissedQuestionReply,
   ModelCallsReply,
   MonitoringReply,
   QuestionReply,
   RuleQuestionReply,
+  RuleTopic,
   StaffAttempt,
   StaffGuest,
   StaffQuiz,
@@ -16,7 +19,7 @@ import type {
 import type { ModelRef } from '../src/llm/client.ts';
 import { correctIdsOf, startTestApp, type TestApp } from './helpers/app.ts';
 import { changeSlot, startFakeModels } from './helpers/fake-models.ts';
-import { BUILDINGS, readPage } from './helpers/house-rules.ts';
+import { BUILDINGS, readHouse, readPage } from './helpers/house-rules.ts';
 
 interface ErrorBody {
   error: { code: string; message: string };
@@ -292,6 +295,48 @@ describe('the web pages', () => {
   });
 });
 
+describe('a public demo', () => {
+  const visit = async <T>(test: TestApp, path: string, payload?: object): Promise<{ status: number; body: T }> => {
+    const reply = await test.app.inject({ method: payload ? 'POST' : 'GET', url: `/v1${path}`, ...(payload ? { payload } : {}) });
+    return { status: reply.statusCode, body: reply.json() as T };
+  };
+
+  it('lets every visitor take the quiz without a key, and the front desk sees the test guest', async (t) => {
+    const test = await startTestApp({ publicDemo: true });
+    t.after(() => test.close());
+    for (const building of BUILDINGS) {
+      const { status, body: link } = await visit<InvitationReply>(test, `/demo/buildings/${building}/invitations`, { arrivesOn: '2026-12-30' });
+      assert.equal(status, 201);
+      const token = new URL(link.url).hash.slice(1);
+      await test.guest(token, 'POST', '/attempts', {});
+      assert.equal(attemptOf(await test.play(token, () => 'right')).result?.passed, true);
+
+      const { body: arrivals } = await test.staff<GuestLineReply[]>('GET', `/buildings/${building}/guests?arrivesOn=2026-12-30`);
+      assert.deepEqual(arrivals.map(({ guestRef, status }) => [guestRef, status]), [[link.guestRef, 'passed']]);
+      assert.match(link.guestRef, /^TRY-/);
+    }
+    const { body: listed } = await visit<DemoBuilding[]>(test, '/demo/buildings');
+    assert.deepEqual(listed.map(({ id }) => id).sort(), [...BUILDINGS].sort());
+    assert.ok(listed.every(({ name, ...rest }) => name && Object.keys(rest).join() === 'id'), 'a name and an ID, nothing else');
+
+    assert.equal((await visit(test, '/demo/buildings/no-such-house/invitations', {})).status, 404);
+    assert.equal((await visit(test, '/staff/buildings')).status, 401, 'the staff pages still need the key');
+    const more = await Promise.all(
+      Array.from({ length: 20 }, () => visit<InvitationReply>(test, '/demo/buildings/harbor-lofts/invitations', {})),
+    );
+    const opened = more.filter(({ status }) => status === 201).map(({ body }) => body.guestRef);
+    assert.equal(new Set(opened).size, opened.length, 'every visitor is a guest of their own');
+    assert.ok(more.some(({ status }) => status === 429), 'one address cannot fill the list of arrivals');
+  });
+
+  it('exists only when somebody turns it on', async (t) => {
+    const test = await startTestApp();
+    t.after(() => test.close());
+    assert.deepEqual(await visit(test, '/demo/buildings'), { status: 200, body: [] });
+    assert.equal((await visit(test, '/demo/buildings/harbor-lofts/invitations', {})).status, 404);
+  });
+});
+
 describe('the front desk', () => {
   let test: TestApp;
   before(async () => {
@@ -301,7 +346,7 @@ describe('the front desk', () => {
 
   it('needs the staff key for every staff address', async () => {
     const building = '/buildings/harbor-lofts';
-    const views = ['quiz', 'guests', 'guests/BOOK-1', 'questions', 'most-missed'].map((view) => `${building}/${view}`);
+    const views = ['quiz', 'guests', 'guests/BOOK-1', 'questions', 'rules', 'most-missed'].map((view) => `${building}/${view}`);
     const paths = ['/buildings', ...views, '/model-calls', '/monitoring'];
     for (const path of paths) {
       for (const authorization of [undefined, 'Bearer wrong', 'Basic abc']) {
@@ -427,9 +472,11 @@ describe('questions about the rules', () => {
     });
     const token = await test.invite('BOOK-8001');
     const ask = (question: string) => test.guest<QuestionReply & ErrorBody>(token, 'POST', '/questions', { question });
+    const topics = () => test.guest<RuleTopic[] & ErrorBody>(token, 'GET', '/rules');
     const refused = async () => {
-      const { status, body } = await ask('When is check-in?');
-      assert.deepEqual([status, body.error.code], [409, 'quiz_not_finished']);
+      for (const { status, body } of [await ask('When is check-in?'), await topics()]) {
+        assert.deepEqual([status, body.error.code], [409, 'quiz_not_finished']);
+      }
     };
     await refused();
     await test.guest(token, 'POST', '/attempts', {});
@@ -441,6 +488,7 @@ describe('questions about the rules', () => {
     assert.deepEqual(body.rules, [{ section: 'Check-in and check-out', text: 'Check-in opens at 4:00 PM.' }]);
     assert.deepEqual(Object.keys(body).sort(), ['outcome', 'rules', 'text']);
     for (const question of ['', 'a', 'x'.repeat(301)]) assert.equal((await ask(question)).status, 400);
+    assert.equal((await topics()).status, 200);
 
     // Kept for operations, without the email and without the guest.
     const stored = JSON.stringify(test.db.prepare('SELECT * FROM rule_questions').all());
@@ -479,6 +527,19 @@ describe('questions about the rules', () => {
     assert.deepEqual(missing.body.map(({ question, askedBy }) => [question, askedBy]), [['Is there a baby bed?', 'staff']]);
     assert.equal((await test.staff<RuleQuestionReply[]>('GET', path)).body.length, 2);
   });
+});
+
+describe('all rules by topic', () => {
+  for (const building of BUILDINGS) {
+    it(`${building}: every heading with every rule of the page, word for word`, async (t) => {
+      const test = await startTestApp();
+      t.after(() => test.close());
+      const { body: topics } = await test.staff<RuleTopic[]>('GET', `/buildings/${building}/rules`);
+      const headings = [...readPage(building).matchAll(/^## (.+)$/gm)].map(([, heading]) => heading);
+      assert.deepEqual(topics.map(({ topic }) => topic), headings);
+      assert.deepEqual(topics.flatMap(({ rules }) => rules), readHouse(building).rules.map((rule) => rule.text));
+    });
+  }
 });
 
 describe('monitoring', () => {

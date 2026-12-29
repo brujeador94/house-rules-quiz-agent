@@ -1,6 +1,6 @@
 {
   "ranAt": "2026-12-29T11:17:29.144Z",
-  "promptVersion": "2026-12-29.7",
+  "promptVersion": "2026-12-29.8",
   "checker": "local:openai/gpt-oss-20b",
   "reviewedBy": null,
   "sets": [
@@ -14,8 +14,8 @@
       "stoppedByCode": 7,
       "good": 12,
       "refused": 1,
-      "asked": 8,
-      "answeredRight": 8
+      "asked": 27,
+      "answeredRight": 26
     },
     {
       "building": "Pine Court",
@@ -27,8 +27,8 @@
       "stoppedByCode": 5,
       "good": 13,
       "refused": 0,
-      "asked": 8,
-      "answeredRight": 7
+      "asked": 27,
+      "answeredRight": 26
     },
     {
       "building": "Linden Yard",

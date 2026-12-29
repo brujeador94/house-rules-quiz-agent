@@ -37,7 +37,7 @@ describe('a question about the rules', () => {
     reply([], 'There is a sauna on the roof.');
     const answer = await ask('Is there a sauna?');
     assert.equal(answer.outcome, 'not_on_the_page');
-    assert.equal(answer.text, 'The house rules do not say. Ask the front desk.');
+    assert.match(answer.text, /^I am sorry, the house rules do not mention this\. Please contact the front desk/);
     assert.deepEqual(answer.rules, []);
   });
 
@@ -49,9 +49,28 @@ describe('a question about the rules', () => {
     assert.match(answer.rules[0]?.text ?? '', /\$40 per hour/);
   });
 
-  it('may repeat a number from the question', async () => {
-    reply([visitors], 'No, not until 11:30 PM. Visitors are welcome until 10:00 PM.');
-    assert.equal((await ask('Can friends stay until 11:30 PM?')).outcome, 'answered');
+  it('never says yes or no, because a real model said "Yes, until 9:00 PM" to somebody who asked about 11 PM', async () => {
+    const said: Array<[model: string, shown: string]> = [
+      ['Yes, visitors are welcome until 10:00 PM.', 'Visitors are welcome until 10:00 PM.'],
+      ['Yes! Visitors are welcome until 10:00 PM.', 'Visitors are welcome until 10:00 PM.'],
+      ['No, visitors are welcome until 10:00 PM.', 'Visitors are welcome until 10:00 PM.'],
+      ['No. Visitors are welcome until 10:00 PM.', 'Visitors are welcome until 10:00 PM.'],
+      ['No visitors are welcome after 10:00 PM.', 'No visitors are welcome after 10:00 PM.'],
+      ['Not after 10:00 PM.', 'Not after 10:00 PM.'],
+    ];
+    for (const [model, shown] of said) {
+      reply([visitors], model);
+      const { outcome, text } = await ask('Can friends stay until 11 PM?');
+      assert.deepEqual([outcome, text], ['answered', shown]);
+    }
+  });
+
+  it('never takes a number from the question for a rule', async () => {
+    reply([visitors], 'Visitors are welcome until 11:30 PM.');
+    const answer = await ask('Can friends stay until 11:30 PM?');
+    assert.equal(answer.outcome, 'rules_only');
+    assert.doesNotMatch(answer.text, /11:30/);
+    assert.deepEqual(answer.rules.map((rule) => rule.id), [visitors]);
   });
 
   for (const [name, answer] of [
@@ -84,7 +103,8 @@ describe('a question about the rules', () => {
   it('works without any model key', async () => {
     assert.equal((await ask('When does the gym close?', 0)).rules[0]?.text.startsWith('The gym'), true);
     const nonsense = await ask('xyzzy', 0);
-    assert.deepEqual([nonsense.rules, nonsense.text], [[], 'There is no answer right now. Ask the front desk.']);
+    assert.deepEqual(nonsense.rules, []);
+    assert.match(nonsense.text, /could not find an answer in the house rules\. Please contact the front desk/);
   });
 
   it('loses emails and phone numbers before a model or a trace sees them', async () => {

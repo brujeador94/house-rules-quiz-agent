@@ -16,7 +16,7 @@ import { loadGoldSets, readLabels, type GoldQuestion, type GoldSet } from './gol
  * Sends questions with a known verdict through the checks of the agent and counts what they get
  * right. It runs the same code as the app. Without a model key only the checks in code run.
  *
- *   npm run gold                  prints the result. About 12 minutes on the free plan of Groq
+ *   npm run gold                  prints the result. About 25 minutes on the free plan of Groq
  *   npm run gold -- --dev         only the two sample pages. For trying out a prompt, so that the
  *                                 held-out pages stay unseen until the last run
  *   npm run gold -- --save        also writes gold/last-run.json, which the dashboard shows

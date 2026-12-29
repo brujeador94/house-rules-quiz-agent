@@ -19,9 +19,9 @@ export function requireStaff(request: FastifyRequest, staffApiKey: string): void
 
 export function requireInvitation(request: FastifyRequest, db: Database, now: Date): Invitation {
   const invitation = findInvitationByToken(db, sha256(bearer(request)).toString('hex'));
-  if (!invitation) throw new Problem('unauthorized', 'This link is not valid. Ask the front desk for a new one');
+  if (!invitation) throw new Problem('unauthorized', 'This link is not valid. Please ask the front desk for a new one');
   if (invitation.expiresAt <= now.toISOString()) {
-    throw new Problem('link_expired', 'This link has expired. Ask the front desk for a new one');
+    throw new Problem('link_expired', 'This link has expired. Please ask the front desk for a new one');
   }
   return invitation;
 }

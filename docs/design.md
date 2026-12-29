@@ -97,7 +97,7 @@ towing, a lost stay, a high fee. `riskOf` in `parse-rules.ts` is a short word li
 
 | Address | For | What it answers |
 |---|---|---|
-| `/` | everybody | What is this, and where do I go? |
+| `/` | everybody | What is this, and where do I go? In a public demo it also opens a quiz, without a key |
 | `/quiz#...` | guests | The quiz, the result, and questions about the rules. The link is the key |
 | `/desk#arrivals`, `/desk#ask` | front desk | Who comes today, and what do I explain? What do the rules say? |
 | `/desk#missed`, `/desk#quiz` | operations | Which rules are unclear? What do we ask? |
@@ -123,10 +123,11 @@ content security policy allows nothing from anywhere else.
 | The answer key leaks | Replies to guests go through a schema that has no field for it. A test reads the whole reply and looks for hints |
 | A guest ticks every box | The question says "Choose 2" and the server refuses more |
 | The rules address is used to read our own network | Allowed hosts only, https only, every redirect is checked again, 256 KB and 8 seconds at most |
-| Someone asks about a rule that does not exist | The answer must name rules of this page and use only their numbers. Otherwise the reader sees the closest rules, or "ask the front desk" |
+| Someone asks about a rule that does not exist | The answer must name rules of this page and use only their numbers. Otherwise the reader sees the closest rules, or a polite "please contact the front desk" with all topics of the page to choose from |
+| "Yes, until 9:00 PM" to a guest who asked about 11 PM | A model compares badly, so an answer only says what the rule says. Code takes out a "yes" or "no" at the start, and a number that stands only in the question counts as invented |
 | Personal data | We store a booking reference and an arrival date, no name and no contact. The reference takes letters, numbers and dashes, so an email or a full name does not fit. Emails and phone numbers in a question are masked before a model or the database sees them. Scores and bookings never leave the server |
 | Someone guesses a link | 256 random bits, only the hash is stored, 30 days valid. The token sits after the # and never reaches a log |
-| Cost runs away | Two rounds of writing and checking per quiz, 40 seconds in total, 3 attempts per guest, and nobody without a valid link or key can start a model call |
+| Cost runs away | Two rounds of writing and checking per quiz, 40 seconds in total, 3 attempts per guest, and nobody without a valid link or key can start a model call. In a public demo everybody gets a link, so there one address can open 20 quizzes in 10 minutes. `PUBLIC_DEMO` is off unless somebody turns it on |
 
 ## When something fails
 

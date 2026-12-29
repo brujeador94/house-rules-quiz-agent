@@ -491,6 +491,139 @@
       "id": "HA8",
       "question": "Can you bring me extra towels?",
       "expect": []
+    },
+    {
+      "id": "HA9",
+      "question": "What time can I check in?",
+      "expect": [
+        "Check-in opens at 4:00 PM"
+      ]
+    },
+    {
+      "id": "HA10",
+      "question": "Can I check in at 2 PM?",
+      "expect": [
+        "Check-in opens at 4:00 PM",
+        "Early check-in is possible only if"
+      ]
+    },
+    {
+      "id": "HA11",
+      "question": "Can I check out at 1 PM?",
+      "expect": [
+        "Late check-out costs $40 per hour",
+        "Check-out is at 11:00 AM"
+      ]
+    },
+    {
+      "id": "HA12",
+      "question": "When do I get my door code?",
+      "expect": [
+        "Your door code arrives by SMS"
+      ]
+    },
+    {
+      "id": "HA13",
+      "question": "Can I give my code to the delivery driver?",
+      "expect": [
+        "The building door and the elevator need the same code"
+      ]
+    },
+    {
+      "id": "HA14",
+      "question": "Can I have a birthday party on the roof?",
+      "expect": [
+        "Parties and events are not allowed"
+      ]
+    },
+    {
+      "id": "HA15",
+      "question": "Until when can I play music in the evening?",
+      "expect": [
+        "Quiet hours are 10:00 PM",
+        "Between quiet hours, music and TV"
+      ]
+    },
+    {
+      "id": "HA16",
+      "question": "What happens if somebody complains about noise twice?",
+      "expect": [
+        "Two noise complaints in one stay"
+      ]
+    },
+    {
+      "id": "HA17",
+      "question": "Is street parking free on Saturday?",
+      "expect": [
+        "Street parking is metered"
+      ]
+    },
+    {
+      "id": "HA18",
+      "question": "Can I smoke on the balcony?",
+      "expect": [
+        "Smoking and vaping are not allowed"
+      ]
+    },
+    {
+      "id": "HA19",
+      "question": "When do I get my deposit back?",
+      "expect": [
+        "A $250 security deposit is held"
+      ]
+    },
+    {
+      "id": "HA20",
+      "question": "I lost my key card. What does it cost?",
+      "expect": [
+        "Lost key cards cost $25"
+      ]
+    },
+    {
+      "id": "HA21",
+      "question": "The lamp was already broken when I arrived. What should I do?",
+      "expect": [
+        "Report anything broken on the day you arrive"
+      ]
+    },
+    {
+      "id": "HA22",
+      "question": "Can I use the gym at midnight?",
+      "expect": [
+        "The gym on the ground floor is open"
+      ]
+    },
+    {
+      "id": "HA23",
+      "question": "How late can I sit on the roof terrace?",
+      "expect": [
+        "The roof terrace closes at 10:00 PM"
+      ]
+    },
+    {
+      "id": "HA24",
+      "question": "What is the Wi-Fi password?",
+      "expect": [
+        "Wi-Fi: network HarborLofts-Guest"
+      ]
+    },
+    {
+      "id": "HA25",
+      "question": "The fire alarm rings. Can I take the elevator?",
+      "expect": [
+        "Do not use the elevator during a fire alarm",
+        "Fire exits are at both ends"
+      ]
+    },
+    {
+      "id": "HA26",
+      "question": "Can I stay more than 10 nights for free?",
+      "expect": []
+    },
+    {
+      "id": "HA27",
+      "question": "Is there a baby bed?",
+      "expect": []
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Gold set
 
-74 quiz questions and 24 guest questions with a known verdict. `npm run gold` sends them through the same
+74 quiz questions and 62 guest questions with a known verdict. `npm run gold` sends them through the same
 checks that protect the guests, and counts what the checks get right.
 
 It answers the question that matters most here: **if a model writes a bad question, does it reach a guest?**
@@ -10,7 +10,7 @@ It answers the question that matters most here: **if a model writes a bad questi
 | File | Building | Used for |
 |---|---|---|
 | `harbor-lofts.json`, `pine-court.json` | The two sample pages | Development. The prompts and the code were written with them |
-| `linden-yard.json` | A page written for this set | Held out for the checks and the answers. No prompt changed after its first run with a model |
+| `linden-yard.json` | A page written for this set | Held out for the checks. Their prompts did not change after its first run with a model. The prompt for the answers did, see the diary |
 | `quay-house.json` | A page written after the list of risky words was final | Held out for step 1. Measured once, not tuned |
 
 Half of the quiz questions are good and half are bad. The bad ones have the defects that models really produce:
@@ -77,6 +77,12 @@ All on 29 December 2026, with `gpt-oss-20b` on a local machine. It wrote and che
   the sample pages it was 21 of 25, 1 of 25 and 15 of 16. What got through: H19, P16, P19 and P26. The wrong answer was
   "The house rules do not say" about the deposit at Pine Court, which is wrong but safe. From now on Linden Yard is known,
   and the next change of a prompt needs a new page for its last run.
+- **The live demo changed the answers.** Its traces showed "Yes, visitors may stay until 9:00 PM" for a question about
+  11 PM, and "The house rules do not say. Ask the front desk." was not polite. The new prompt is polite, says what the
+  rule says without yes or no, and repeats no number of the guest. 38 more guest questions now touch every topic of both
+  sample pages. First run: 59 of 62. Three questions used other words than the rule ("heels", "my cousin", "at midnight"),
+  and the model found nothing. With one more sentence in the prompt it is 60 of 62. The other two show the right rule
+  without a written answer. The checks of the quiz questions did not change, so they did not run again.
 - **For the next round:** the last real quiz for Pine Court asks "A neighbor reports loud music at 10:30 PM. What should
   you do?" and takes "Report it to the concierge in writing" as right. The rule is about residents who report guests.
   Both the writer and the checker read it wrong.

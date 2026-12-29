@@ -13,7 +13,8 @@ import { data, KEEP_NO_RUNS, runOf } from '../step-data.ts';
  *   4. search   code    only if step 2 or 3 failed: the closest rules, without a written answer
  *
  * The exact text of the rules is always shown next to the answer, so the reader can check it. When
- * the page does not say it, the answer is "ask the front desk" and never a guess.
+ * the page does not say it, the answer says so, points to the front desk and never guesses. The reader
+ * then gets every topic the page does cover, straight from the rules and without a model.
  */
 
 const mask = createStep({

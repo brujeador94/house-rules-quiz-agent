@@ -6,7 +6,7 @@ import { POINTS_PER_QUESTION } from '../domain/scoring.ts';
 import type { AttemptRecord, AttemptService } from '../services/attempt-service.ts';
 import type { QuestionService } from '../services/question-service.ts';
 import { listAttempts, type Invitation } from '../store/attempts.ts';
-import { findBuilding } from '../store/buildings.ts';
+import { findBuilding, type Building } from '../store/buildings.ts';
 import type { Database } from '../store/database.ts';
 import { requireInvitation } from './auth.ts';
 import {
@@ -15,6 +15,7 @@ import {
   GuestSession,
   QuestionBody,
   QuestionReply,
+  RuleTopic,
   StartAttemptBody,
   type GuestAttempt,
 } from './contracts.ts';
@@ -44,6 +45,15 @@ export function guestRoutes(deps: {
       canRetake: attempts.retakeBlockedBy(all) === null,
       attempt: record && toGuestAttempt(record),
     };
+  };
+
+  /** During a quiz the rules would be the answer key. */
+  const afterTheQuiz = (invitation: Invitation): Building => {
+    const building = findBuilding(db, invitation.buildingId);
+    if (!building || !attempts.latest(invitation)?.attempt.completedAt) {
+      throw new Problem('quiz_not_finished', 'Finish the quiz first. Then you can ask anything about the rules');
+    }
+    return building;
   };
 
   return async (app) => {
@@ -131,13 +141,20 @@ export function guestRoutes(deps: {
           response: { 200: QuestionReply, 400: ErrorReply, 401: ErrorReply, 409: ErrorReply, 502: ErrorReply },
         },
       },
-      async ({ invitation, body }) => {
-        const building = findBuilding(db, invitation.buildingId);
-        if (!building || !attempts.latest(invitation)?.attempt.completedAt) {
-          throw new Problem('quiz_not_finished', 'Finish the quiz first. Then you can ask anything about the rules');
-        }
-        return questions.ask(building, body.question, 'guest');
+      async ({ invitation, body }) => questions.ask(afterTheQuiz(invitation), body.question, 'guest'),
+    );
+
+    app.get(
+      '/rules',
+      {
+        schema: {
+          ...docs,
+          summary: 'All house rules by topic, word for word.',
+          description: 'Possible after the quiz, like a question. For a guest whose question has no answer on the page.',
+          response: { 200: z.array(RuleTopic), 401: ErrorReply, 409: ErrorReply, 502: ErrorReply },
+        },
       },
+      async ({ invitation }) => questions.topics(afterTheQuiz(invitation)),
     );
   };
 }

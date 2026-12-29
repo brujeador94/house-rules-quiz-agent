@@ -8,12 +8,12 @@ import type { AttemptRecord } from '../services/attempt-service.ts';
 import { findAttemptRecord, guestDetail, guestLines, missedInAttempt } from '../services/front-desk-service.ts';
 import type { QuestionService } from '../services/question-service.ts';
 import type { QuizService } from '../services/quiz-service.ts';
-import { findInvitationByRef, saveInvitation, setExplained, type Invitation } from '../store/attempts.ts';
+import { findInvitationByRef, setExplained, type Invitation } from '../store/attempts.ts';
 import { findBuilding, listBuildings, saveBuilding, type Building } from '../store/buildings.ts';
 import type { Database } from '../store/database.ts';
 import { listCalls, modelStats, mostMissed } from '../store/reports.ts';
 import { listRuleQuestions } from '../store/rule-questions.ts';
-import { newToken, requireStaff } from './auth.ts';
+import { requireStaff } from './auth.ts';
 import {
   BuildingBody,
   BuildingId,
@@ -29,12 +29,13 @@ import {
   NewQuizBody,
   QuestionBody,
   RuleQuestionReply,
+  RuleTopic,
   StaffAttempt,
   StaffGuest,
   StaffQuiz,
 } from './contracts.ts';
+import type { CreateQuizLink } from './quiz-link.ts';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const Limit = z.object({ limit: z.coerce.number().int().min(1).max(200).default(50) });
 
 /** What the front desk and operations can do with the staff key. */
@@ -47,8 +48,7 @@ export function staffRoutes(deps: {
   staffApiKey: string;
   allowedRulesHosts: readonly string[];
   strategy: Strategy;
-  publicUrl: string;
-  linkDays: number;
+  createLink: CreateQuizLink;
   now: () => Date;
 }): FastifyPluginAsyncZod {
   const { db, quizzes, questions, now } = deps;
@@ -135,19 +135,8 @@ export function staffRoutes(deps: {
           response: { 201: InvitationReply, ...errors, 422: ErrorReply, 502: ErrorReply },
         },
       },
-      async ({ params: { buildingId }, body: { guestRef, arrivesOn = null } }, reply) => {
-        await quizzes.current(building(buildingId));
-        const { token, tokenSha256 } = newToken();
-        const expiresAt = new Date(now().getTime() + deps.linkDays * DAY_MS);
-        const { replaced } = saveInvitation(db, { buildingId, guestRef, tokenSha256, expiresAt, arrivesOn }, now());
-        return reply.code(201).send({
-          guestRef,
-          // After the #, so the token never reaches a server log or another site.
-          url: `${deps.publicUrl}/quiz#${token}`,
-          expiresAt: expiresAt.toISOString(),
-          replacedEarlierLink: replaced,
-        });
-      },
+      async ({ params: { buildingId }, body: { guestRef, arrivesOn = null } }, reply) =>
+        reply.code(201).send(await deps.createLink(building(buildingId), guestRef, arrivesOn)),
     );
 
     app.get(
@@ -227,6 +216,19 @@ export function staffRoutes(deps: {
         },
       },
       async ({ params: { buildingId }, query }) => listRuleQuestions(db, building(buildingId).id, query),
+    );
+
+    app.get(
+      '/buildings/:buildingId/rules',
+      {
+        schema: {
+          ...docs,
+          summary: 'All house rules by topic, word for word.',
+          params,
+          response: { 200: z.array(RuleTopic), ...errors, 502: ErrorReply },
+        },
+      },
+      async ({ params: { buildingId } }) => questions.topics(building(buildingId)),
     );
 
     app.get(

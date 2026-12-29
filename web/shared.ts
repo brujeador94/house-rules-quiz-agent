@@ -1,4 +1,4 @@
-import type { QuestionReply } from '../src/http/contracts.ts';
+import type { QuestionReply, RuleTopic } from '../src/http/contracts.ts';
 
 /** Small helpers for all pages. All text goes in as text, never as HTML. */
 
@@ -58,11 +58,13 @@ export function answerLine(label: string, answers: string[]): HTMLElement {
 /** One question about the rules, and the answer with the rules it comes from. */
 export function askBox(options: {
   ask: (question: string) => Promise<QuestionReply>;
+  /** Everything the page says, by topic. Shown when there is no answer. */
+  topics: () => Promise<RuleTopic[]>;
   examples: string[];
   /** The front desk needs other words than a guest when the page does not say it. */
   notOnThePage?: string;
 }): HTMLElement {
-  const { ask, examples, notOnThePage } = options;
+  const { ask, topics, examples, notOnThePage } = options;
   const input = el('input', { required: true, minLength: 3, maxLength: 300, autocomplete: 'off', placeholder: 'Write a question about the house rules' });
   input.setAttribute('aria-label', 'Your question about the house rules');
   const button = el('button', { class: 'button', type: 'submit' }, 'Ask');
@@ -78,6 +80,7 @@ export function askBox(options: {
         el('p', { class: 'answer-text' }, (outcome === 'not_on_the_page' && notOnThePage) || text),
         ...rules.map((rule) => ruleCard(rule.text, rule.section)),
       );
+      if (outcome !== 'answered') answer.append(topicPicker(await topics()));
     } catch (error) {
       answer.replaceChildren(el('p', { class: 'problem' }, messageOf(error)));
     }
@@ -88,6 +91,20 @@ export function askBox(options: {
     el('button', { class: 'suggestion', type: 'button', onclick: () => { input.value = example; form.requestSubmit(); } }, example),
   );
   return el('div', { class: 'ask' }, form, el('p', { class: 'suggestions' }, el('span', { class: 'quiet' }, 'For example: '), ...suggestions), answer);
+}
+
+/** What the page does answer. A click shows every rule of that topic, word for word. */
+function topicPicker(topics: RuleTopic[]): HTMLElement {
+  const chosen = el('div', { class: 'answer', 'aria-live': 'polite' });
+  const buttons = topics.map(({ topic, rules }) => {
+    const button = el('button', { class: 'suggestion', type: 'button', 'aria-pressed': 'false' }, topic || 'House rules');
+    button.onclick = () => {
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      chosen.replaceChildren(...rules.map((rule) => ruleCard(rule, topic)));
+    };
+    return button;
+  });
+  return el('div', {}, el('p', { class: 'suggestions' }, el('span', { class: 'quiet' }, 'The house rules can help you with: '), ...buttons), chosen);
 }
 
 export class ApiError extends Error {
@@ -122,6 +139,9 @@ export async function api<T>(token: string, method: 'GET' | 'POST' | 'PUT', path
 export function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong. Try again.';
 }
+
+/** The date where the browser is. For the front desk that is the date in the building, wherever the server runs. */
+export const today = (): string => new Date().toLocaleDateString('sv-SE');
 
 export function plural(count: number, one: string, many = `${one}s`): string {
   return `${count} ${count === 1 ? one : many}`;

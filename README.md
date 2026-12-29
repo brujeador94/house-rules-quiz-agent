@@ -8,11 +8,15 @@ The app reads the rules from a Markdown page at a configurable URL. A language m
 second model checks them, and plain code decides everything that matters: what to ask, what is good enough,
 the score, and who passes. Both sample buildings run with the same code.
 
-
 https://github.com/user-attachments/assets/fa43143c-eb29-408e-85fa-e56de7f6b560
 
+## TRY IT LIVE
 
+**https://house-rules-quiz-agent.onrender.com**
 
+Two buttons on the start page open a quiz as a guest: no key, no account, nothing to install. The front desk and the agent
+dashboard ask for a staff key, and the reviewers have it in my email. The AI is real, the buildings and the guests are
+made up. The free server sleeps when nobody uses it, so the first page can take about a minute.
 
 ![The start page: what happens, step by step](docs/images/start.png)
 
@@ -45,16 +49,18 @@ is enough to start. Without any key the app still works: the questions come from
 | Command | What it does |
 |---|---|
 | `npm run start:local` | The same app, with the rules pages served from this folder. No internet needed |
-| `npm test` | 250 tests. No key and no internet needed |
+| `npm run start:demo` | The public demo: made-up guests, and buttons on the start page that open a quiz without a key |
+| `npm test` | 255 tests. No key and no internet needed |
 | `npm run models` | Asks every AI model one small question. Shows in seconds which ones work, and why another one does not |
-| `npm run gold` | Sends 74 questions with a known verdict through the checks, and counts what the checks get right |
+| `npm run gold` | Sends 74 quiz questions with a known verdict through the checks, and 62 guest questions to "Ask the rules". Counts what they get right |
 | `npm run eval` | Writes four quizzes with the real models and prints how many questions pass, and why others fail. Add `-- --show` to read them, or `-- --one` for one quiz only |
 | `docker build -t quiz .` and `docker run -p 3000:3000 --env-file .env quiz` | The same in a container |
 
 **Put it online for free:** at Render choose New, then Blueprint, and connect this repository. It asks for the keys
-once. [render.yaml](render.yaml) does the rest and fills the demo with made-up guests. The staff key stands on the
-Environment page of the service as `STAFF_API_KEY`. The free plan sleeps after 15 minutes without visitors, needs about
-a minute to wake up and loses its disk each time, so it is for a demo and not for real guests.
+once. [render.yaml](render.yaml) does the rest: it starts the public demo, with made-up guests and a quiz for every
+visitor. The staff key stands on the Environment page of the service as `STAFF_API_KEY`. The free plan sleeps after 15
+minutes without visitors, needs about a minute to wake up and loses its disk each time, so it is for a demo and not for
+real guests.
 
 **Another building:** add `id=url` to `HOUSE_RULES` in `.env`, or send the URL to
 `PUT /v1/staff/buildings/{id}` while the app runs. No code change.
@@ -85,8 +91,10 @@ one of them is slow, down or over its limit, Groq `gpt-oss-20b` and then the fre
 call has 15 seconds and one quiz has 40 seconds in total.
 
 **Ask the rules.** The front desk, and guests after their quiz, can ask a question in their own words. The model
-reads the whole page, and code checks that the answer names real rules and uses only their numbers. The exact rule
-always stands next to the answer. If the page does not say it, the answer is "ask the front desk".
+reads the whole page and answers like a polite front desk. Code checks that the answer names real rules and uses only
+their numbers, and takes out a "yes" or "no" at the start, because a model compares badly. The exact rule always stands
+next to the answer. If the page does not say it, the answer says so and points to the front desk, and the guest can pick
+from every topic of the page. A topic shows its rules word for word, without a model.
 
 **No model calculates anything.** Points, weights, the average and "passed" are computed in code, with tests. The
 models never see what a guest answered.
@@ -132,22 +140,27 @@ token count. The dashboard links to it, and says so when Langfuse refuses the ke
 
 Two questions, two kinds of proof.
 
-**Does the code do what it should?** 250 tests, with simulated models: scoring, API, database rules, checks, attacks
+**Does the code do what it should?** 255 tests, with simulated models: scoring, API, database rules, checks, attacks
 hidden in the rules page, and what happens when a model is slow, down or wrong. 46 bugs were put into the code on
 purpose, one by one, and the tests catch all of them.
 
 **Does a bad question reach a guest?** The [gold set](gold/README.md) has 74 quiz questions with a known verdict, half of
-them bad, and 24 questions a guest could ask. No prompt changed after the first model run on the held-out page.
+them bad, and 62 questions a guest could ask, which touch every topic of both sample pages. No prompt for the quiz changed
+after the first model run on the held-out page.
 
 | | Both sample pages | Linden Yard, held out |
 |---|---|---|
 | Bad questions stopped | 21 of 25 | 12 of 12 |
 | of these by code alone, without a model | 12 | 8 |
 | Good questions refused, which costs a second try | 1 of 25 | 2 of 12 |
-| Questions about the rules answered right | 15 of 16 | 8 of 8 |
+| Guest questions answered right | 52 of 54 | 8 of 8 |
 | Costly rules among those picked in step 1 | 15 of 16 | 6 of 8 |
 
 The 4 bad ones that got through: two had a second right answer, and two asked about something the page leaves open.
+
+The 2 guest questions that count as wrong show the right rule without a written answer, because the model had repeated a
+time or a size of the guest. Claude read the 47 written answers: none is wrong, and three leave out a second rule that would
+help. The prompt for the answers changed when Linden Yard was known, so its 8 of 8 says little about a new page.
 
 **What does a real quiz look like?** In two live runs, at the end of the AI LOG, Groq wrote all 48 questions of eight
 quizzes. Claude read them one by one: 45 are fine, three are confusing and none is wrong. A small model on a local machine
@@ -235,6 +248,8 @@ What was wrong on the way. Claude found most of it while testing its own work:
 | A "wrong" answer was right too, and the checker missed it. Two new versions of the checker did not change that with a small model, so it is a case in the gold set now | Reading the questions of the fifth run |
 | The checker made up a reason: "R34 says stay low, under the smoke", and rule 34 is about the elevator. Code now asks that a right answer shares a word or number with its rule. That alone stops 17 of 37 bad questions | Reading its verdicts on the gold set |
 | Links into Langfuse led to "Trace not found", although every test passed | Following one into a real Langfuse server |
+| "Yes, visitors may stay until 9:00 PM", said to a guest who asked about 11 PM. The rule was right and the "yes" was wrong. Now an answer only says what the rule says, and a number from the question counts as invented | Reading the traces of the live demo |
+| "The house rules do not say. Ask the front desk." is no way to talk to a guest. The answers are polite now, and one without an answer offers all topics of the page | Trying the live demo as a guest |
 | Cohere refused 5 of 5 calls: its guide shows a field that its server does not know. The backup did its work and every quiz was complete, but neither the dashboard nor the evaluation said why. Now the app asks in the form that the server takes, with a plainer one behind it, and both name the reason of a failure | My first live run |
 | The first repair took the refused field out of the request, and the next models got that damaged request too. The request is never changed now, and a test checks that | Asking every model one question, with `npm run models` |
 | The newest model of Cohere thinks before it answers. 4 of 5 checks came too late or were cut, and a quiz took three times as long. A model that answers at once checks now | My second live run |

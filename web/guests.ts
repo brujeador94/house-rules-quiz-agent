@@ -1,11 +1,8 @@
-import type { GuestLineReply, InvitationReply, QuestionReply, StaffAttempt, StaffGuest } from '../src/http/contracts.ts';
-import { answerLine, askBox, chip, el, messageOf, plural, ruleCard, type Child } from './shared.ts';
-import { block, clock, field, fill, requestForm, staff, tile } from './staff.ts';
+import type { GuestLineReply, InvitationReply, StaffAttempt, StaffGuest } from '../src/http/contracts.ts';
+import { answerLine, chip, el, messageOf, plural, ruleCard, today, type Child } from './shared.ts';
+import { block, clock, field, fill, requestForm, staff, staffAskBox, tile } from './staff.ts';
 
 /** Arrivals: who comes, what they got wrong, and what to say to them. */
-
-/** The date in the building: this page runs at its front desk. */
-const today = (): string => new Date().toLocaleDateString('sv-SE');
 
 /** Rules to explain that nobody has explained yet. */
 const needsAWord = (guest: GuestLineReply): boolean => guest.goOver.length > 0 && !guest.explainedAt;
@@ -199,11 +196,7 @@ async function guestView(building: string, guestRef: string, content: HTMLElemen
     block(
       'The guest asks something else?',
       'The answer comes only from the rules page.',
-      askBox({
-        ask: (question) => staff<QuestionReply>('POST', `/buildings/${building}/questions`, { question }),
-        examples: ['What time is check-out?', 'Can I bring my dog?'],
-        notOnThePage: 'The rules page does not say this. Answer it yourself, and add the answer to the page.',
-      }),
+      staffAskBox(building, ['What time is check-out?', 'Can I bring my dog?']),
     ),
     ...attempts.filter((attempt) => attempt.answers.length > 0).map(answersOf),
   ];

@@ -12,6 +12,8 @@ describe('settings', () => {
     assert.equal(config.publicUrl, 'http://localhost:3000');
     assert.deepEqual(config.models, []);
     assert.equal(config.modelsWithoutKey.length, 4);
+    assert.equal(config.publicDemo, false, 'without a booking there is no quiz');
+    assert.equal(loadConfig({ STAFF_API_KEY, PUBLIC_DEMO: 'true' }).publicDemo, true);
   });
 
   it('stop the app when the staff key is missing or short', () => {

@@ -1,7 +1,7 @@
-import type { BuildingReply, MissedQuestionReply, QuestionReply, RuleQuestionReply, StaffQuiz } from '../src/http/contracts.ts';
+import type { BuildingReply, MissedQuestionReply, RuleQuestionReply, StaffQuiz } from '../src/http/contracts.ts';
 import { arrivalsView } from './guests.ts';
-import { ApiError, askBox, chip, el, plural, ruleCard, type Child } from './shared.ts';
-import { block, field, fill, modelName, openStaffPage, requestForm, staff, staffPage, type Place } from './staff.ts';
+import { ApiError, chip, el, plural, ruleCard, type Child } from './shared.ts';
+import { block, field, fill, modelName, openStaffPage, requestForm, staff, staffAskBox, staffPage, type Place } from './staff.ts';
 
 /** The pages of the front desk and of operations. The part of the address after the # says which one. */
 
@@ -70,11 +70,7 @@ async function askView(id: string): Promise<Child[]> {
   const path = `/buildings/${id}/questions`;
   const missing = await staff<RuleQuestionReply[]>('GET', `${path}?outcome=not_on_the_page&limit=20`);
   return [
-    askBox({
-      ask: (question) => staff<QuestionReply>('POST', path, { question }),
-      examples: ['Can my brother stay until 11 PM?', 'What time is check-out?', 'Where can I park?'],
-      notOnThePage: 'The rules page does not say this. Answer it yourself, and add the answer to the page.',
-    }),
+    staffAskBox(id, ['Can my brother stay until 11 PM?', 'What time is check-out?', 'Where can I park?']),
     block(
       'Missing on the rules page',
       missing.length === 0

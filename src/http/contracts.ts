@@ -30,6 +30,9 @@ export const QuestionReply = z.object({
   rules: z.array(z.object({ section: z.string(), text: z.string() })),
 });
 
+/** One heading of the rules page with every rule below it, word for word. */
+export const RuleTopic = z.object({ topic: z.string(), rules: z.array(z.string()) });
+
 // --- Guest --------------------------------------------------------------------------------------
 
 export const GuestQuestion = z.object({
@@ -86,6 +89,9 @@ export const AnswerBody = z.object({ pickedOptionIds: z.array(z.string().max(8))
 export const BuildingId = z.string().regex(/^[a-z0-9-]{2,40}$/, 'Use lowercase letters, numbers and dashes');
 
 export const BuildingReply = z.object({ id: z.string(), name: z.string().nullable(), rulesUrl: z.string() });
+
+/** What a visitor of a public demo sees of a building. */
+export const DemoBuilding = BuildingReply.pick({ id: true, name: true });
 
 export const BuildingBody = z.object({ rulesUrl: z.url().max(500) });
 
@@ -350,11 +356,13 @@ export type GuestQuestion = z.infer<typeof GuestQuestion>;
 export type StaffAttempt = z.infer<typeof StaffAttempt>;
 export type StaffQuiz = z.infer<typeof StaffQuiz>;
 export type BuildingReply = z.infer<typeof BuildingReply>;
+export type DemoBuilding = z.infer<typeof DemoBuilding>;
 export type GuestLineReply = z.infer<typeof GuestLineReply>;
 export type MissedQuestionReply = z.infer<typeof MissedQuestionReply>;
 export type InvitationReply = z.infer<typeof InvitationReply>;
 export type ModelCallsReply = z.infer<typeof ModelCallsReply>;
 export type StaffGuest = z.infer<typeof StaffGuest>;
 export type QuestionReply = z.infer<typeof QuestionReply>;
+export type RuleTopic = z.infer<typeof RuleTopic>;
 export type RuleQuestionReply = z.infer<typeof RuleQuestionReply>;
 export type MonitoringReply = z.infer<typeof MonitoringReply>;

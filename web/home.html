@@ -7,6 +7,7 @@
     <title>House rules quiz: how it works</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/assets/styles.css" />
+    <script type="module" src="/assets/home.js"></script>
   </head>
   <body class="home">
     <header class="top">
@@ -25,7 +26,7 @@
             An AI agent turns the rules page of a building into a short quiz. The guest answers on the phone, and the
             front desk sees which rules to explain.
           </p>
-          <p class="actions">
+          <p class="actions" id="for-staff">
             <a class="button" href="/desk#arrivals">Open the front desk</a>
             <a class="button is-quiet" href="/monitor">Open the agent dashboard</a>
           </p>
@@ -85,7 +86,7 @@
           <div>
             <h3>I am a guest</h3>
             <p>Open the link in your message. You need no account and no app.</p>
-            <p class="quiet">Only trying it out? Open the front desk and press “Try it as a guest”.</p>
+            <p class="quiet" id="trying-it-out">Only trying it out? Open the front desk and press “Try it as a guest”.</p>
           </div>
           <div>
             <h3>I work at the front desk</h3>

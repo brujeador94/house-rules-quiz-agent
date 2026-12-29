@@ -65,6 +65,7 @@ const Environment = z.object({
   PORT: z.coerce.number().int().min(0).max(65_535).default(3000),
   PUBLIC_URL: z.url().optional(),
   TRUST_PROXY: z.enum(['true', 'false']).default('false'),
+  PUBLIC_DEMO: z.enum(['true', 'false']).default('false'),
   DATABASE_PATH: z.string().default('./data/quiz.db'),
   LOG_LEVEL: z.enum(['silent', 'error', 'warn', 'info', 'debug']).default('info'),
 });
@@ -93,6 +94,8 @@ export interface Config {
   publicUrl: string;
   /** True behind a reverse proxy, so the rate limit counts guests and not the proxy. */
   trustProxy: boolean;
+  /** True lets everybody take the quiz from the start page, as a test guest. */
+  publicDemo: boolean;
   databasePath: string;
   logLevel: string;
 }
@@ -154,6 +157,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     port: e.PORT,
     publicUrl: (e.PUBLIC_URL ?? `http://localhost:${e.PORT}`).replace(/\/$/, ''),
     trustProxy: e.TRUST_PROXY === 'true',
+    publicDemo: e.PUBLIC_DEMO === 'true',
     databasePath: e.DATABASE_PATH,
     logLevel: e.LOG_LEVEL,
   };

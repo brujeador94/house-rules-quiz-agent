@@ -525,6 +525,137 @@
       "id": "PA8",
       "question": "Is there a gym?",
       "expect": []
+    },
+    {
+      "id": "PA9",
+      "question": "Can I check in at midnight?",
+      "expect": [
+        "Check-in is from 3:00 PM",
+        "There is no self check-in"
+      ]
+    },
+    {
+      "id": "PA10",
+      "question": "What time do I have to leave on the last day?",
+      "expect": [
+        "Check-out is at 10:00 AM"
+      ]
+    },
+    {
+      "id": "PA11",
+      "question": "What happens if I lose a key?",
+      "expect": [
+        "A missing key costs $60"
+      ]
+    },
+    {
+      "id": "PA12",
+      "question": "Can my cousin sleep on the sofa?",
+      "expect": [
+        "Only the people named on the reservation"
+      ]
+    },
+    {
+      "id": "PA13",
+      "question": "Can my friends stay until 11 PM?",
+      "expect": [
+        "Visitors may come until 9:00 PM"
+      ]
+    },
+    {
+      "id": "PA14",
+      "question": "Can I wear heels in the apartment at night?",
+      "expect": [
+        "The floors are wood"
+      ]
+    },
+    {
+      "id": "PA15",
+      "question": "What happens after a noise complaint?",
+      "expect": [
+        "Residents report noise directly to the concierge"
+      ]
+    },
+    {
+      "id": "PA16",
+      "question": "Can my 10-year-old swim alone?",
+      "expect": [
+        "Children under 12 must be with an adult"
+      ]
+    },
+    {
+      "id": "PA17",
+      "question": "Are there towels for the pool?",
+      "expect": [
+        "Towels are in the unit"
+      ]
+    },
+    {
+      "id": "PA18",
+      "question": "We come with two cars. What do we need?",
+      "expect": [
+        "A second car costs $12 per night"
+      ]
+    },
+    {
+      "id": "PA19",
+      "question": "Can I bring my camper?",
+      "expect": [
+        "There is no garage"
+      ]
+    },
+    {
+      "id": "PA20",
+      "question": "Can I bring my cat?",
+      "expect": [
+        "Cats and other animals are not allowed"
+      ]
+    },
+    {
+      "id": "PA21",
+      "question": "Where can I smoke?",
+      "expect": [
+        "Smoking is allowed only in the marked area"
+      ]
+    },
+    {
+      "id": "PA22",
+      "question": "Can I check out late on Wednesday?",
+      "expect": [
+        "Late check-out is not available Sunday to Thursday"
+      ]
+    },
+    {
+      "id": "PA23",
+      "question": "Until when can I do my laundry?",
+      "expect": [
+        "Laundry closes at 10:00 PM"
+      ]
+    },
+    {
+      "id": "PA24",
+      "question": "Where do I take the garbage bags?",
+      "expect": [
+        "Bags go to the shed"
+      ]
+    },
+    {
+      "id": "PA25",
+      "question": "I locked myself out at 1 AM. What now?",
+      "expect": [
+        "After 11:00 PM, the emergency number",
+        "Lockouts after 11:00 PM cost $80"
+      ]
+    },
+    {
+      "id": "PA26",
+      "question": "Can I stay more than 10 nights for free?",
+      "expect": []
+    },
+    {
+      "id": "PA27",
+      "question": "Is there a baby bed?",
+      "expect": []
     }
   ]
 }

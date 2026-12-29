@@ -1,4 +1,4 @@
-import type { GuestAttempt, GuestQuestion, GuestSession, QuestionReply } from '../src/http/contracts.ts';
+import type { GuestAttempt, GuestQuestion, GuestSession, QuestionReply, RuleTopic } from '../src/http/contracts.ts';
 import { answerLine, api, ApiError, askBox, chip, el, messageOf, plural, ruleCard, show, type Child } from './shared.ts';
 
 /**
@@ -131,13 +131,17 @@ function renderResult(session: GuestSession, attempt: GuestAttempt, result: NonN
       'section',
       { class: 'remember' },
       el('h2', {}, 'Do you have a question?'),
-      askBox({ ask: (question) => api<QuestionReply>(token, 'POST', '/v1/guest/questions', { question }), examples: ['What time is check-in?', 'Can friends visit me?'] }),
+      askBox({
+        ask: (question) => api<QuestionReply>(token, 'POST', '/v1/guest/questions', { question }),
+        topics: () => api<RuleTopic[]>(token, 'GET', '/v1/guest/rules'),
+        examples: ['What time is check-in?', 'Can friends visit me?'],
+      }),
       el('p', { class: 'quiet' }, 'The answer comes only from the house rules. Please leave out names and other personal data.'),
     ),
     el(
       'details',
       { class: 'attempt' },
-      el('summary', {}, 'See all your answers'),
+      el('summary', {}, 'Your quiz again: every question with the right answer'),
       el(
         'ol',
         { class: 'cards' },
@@ -191,7 +195,7 @@ async function run(button: HTMLButtonElement, problem: HTMLElement, busy: string
 
 async function start(): Promise<void> {
   if (!token) {
-    show(el('h1', {}, 'This link is not complete'), el('p', { class: 'lead' }, 'Open the full link from your message, or ask the front desk for a new one.'));
+    show(el('h1', {}, 'This link is not complete'), el('p', { class: 'lead' }, 'Please open the full link from your message, or ask the front desk for a new one.'));
     return;
   }
   try {

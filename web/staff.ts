@@ -1,4 +1,5 @@
-import { api, ApiError, el, messageOf, show, type Child } from './shared.ts';
+import type { QuestionReply, RuleTopic } from '../src/http/contracts.ts';
+import { api, ApiError, askBox, el, messageOf, show, type Child } from './shared.ts';
 
 /** What all staff pages share: the menu, signing in, calls, forms and tables. */
 
@@ -148,6 +149,17 @@ export function requestForm(options: {
     button.textContent = label;
   };
   return form;
+}
+
+/** The question box of a person at the desk, who reads the answer to the guest. */
+export function staffAskBox(building: string, examples: string[]): HTMLElement {
+  const path = `/buildings/${building}`;
+  return askBox({
+    ask: (question) => staff<QuestionReply>('POST', `${path}/questions`, { question }),
+    topics: () => staff<RuleTopic[]>('GET', `${path}/rules`),
+    examples,
+    notOnThePage: 'The rules page does not say this. Answer it yourself, and add the answer to the page.',
+  });
 }
 
 /** A field with its name above it and, if needed, a hint below. */

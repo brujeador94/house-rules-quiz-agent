@@ -31,9 +31,10 @@ export interface AnswerRun {
   notes: Notes;
 }
 
-const NOT_ON_THE_PAGE = 'The house rules do not say. Ask the front desk.';
-const CLOSEST_RULES = 'These rules come closest. The front desk can tell you more.';
-const NOTHING_FOUND = 'There is no answer right now. Ask the front desk.';
+const FRONT_DESK = 'Please contact the front desk, and they will be happy to help you.';
+const NOT_ON_THE_PAGE = `I am sorry, the house rules do not mention this. ${FRONT_DESK}`;
+const CLOSEST_RULES = 'These house rules come closest to your question. For anything else, please contact the front desk, and they will be happy to help you.';
+const NOTHING_FOUND = `I am sorry, I could not find an answer in the house rules. ${FRONT_DESK}`;
 
 /**
  * A page has about 35 rules, so the model reads all of them and nothing can be missed. Only a very
@@ -72,8 +73,9 @@ export function inspectReply(house: HouseRules, question: string, reply: AnswerR
   }
   const numbers = new Set(reply.rule_ids.map(ruleNumber));
   const cited = rulesToRead(house, question).filter((rule) => numbers.has(ruleNumber(rule.id)));
-  const problem = findAnswerProblem(reply.answer, cited, question);
-  if (problem === null) return { answer: { question, outcome: 'answered', text: reply.answer.trim(), rules: cited }, problem };
+  const text = withoutYesOrNo(reply.answer);
+  const problem = findAnswerProblem(text, cited);
+  if (problem === null) return { answer: { question, outcome: 'answered', text, rules: cited }, problem };
   // The text is not safe to show. The rules it points at are, because they come from the page.
   return { answer: cited.length > 0 ? { question, outcome: 'rules_only', text: CLOSEST_RULES, rules: cited } : null, problem };
 }
@@ -97,12 +99,22 @@ export function maskPersonalData(text: string): string {
     .replace(/(?<![\w$€£])\+?\(?\d(?:[\s().-]*\d){6,}(?!\w)/g, '[number]');
 }
 
-function findAnswerProblem(answer: string, cited: readonly Rule[], question: string): string | null {
+/**
+ * "Can friends stay until 11 PM?" "Yes, visitors may stay until 9:00 PM." The rule was right and the yes was
+ * wrong: a model compares badly. So the answer is what the rule says, and the guest compares. "No pets are
+ * allowed" keeps its "no", because there it belongs to the sentence.
+ */
+function withoutYesOrNo(answer: string): string {
+  const text = answer.trim().replace(/^(?:yes\b[\s,.!:;–—-]*|no\s*[,.!:;–—-]+\s*)/i, '');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function findAnswerProblem(answer: string, cited: readonly Rule[]): string | null {
   if (cited.length === 0) return 'It names rules that do not exist.';
-  if (answer.trim() === '' || answer.length > MAX_ANSWER_LENGTH) return `It must have 1 to ${MAX_ANSWER_LENGTH} characters.`;
+  if (answer === '' || answer.length > MAX_ANSWER_LENGTH) return `It must have 1 to ${MAX_ANSWER_LENGTH} characters.`;
   if (/https?:|www\.|<\/?[a-z!]|\]\(|\*\*|\bR\d{2}\b/i.test(answer)) return 'Links, HTML, Markdown and rule IDs are not allowed.';
-  // A number may repeat what the guest asked ("No, not until 11 PM"). Anything else is invented.
-  const allowed = valueTokens(`${cited.map((rule) => rule.text).join(' ')} ${question}`);
+  // Also a number from the question is not allowed: "until 11 PM" would sound like a rule.
+  const allowed = valueTokens(cited.map((rule) => rule.text).join(' '));
   const invented = [...valueTokens(answer)].filter((token) => !allowed.has(token));
   return invented.length > 0 ? `It uses a number that is not in the rules: ${invented.join(', ')}.` : null;
 }

@@ -10,7 +10,24 @@ import type { BuildingReply, GuestLineReply, GuestSession, InvitationReply, Staf
  *   npm run demo       in another
  */
 const GUESTS_PER_BUILDING = 12;
-const QUESTIONS = ['Can my friends stay until 11 PM?', 'Is there a baby bed?', 'Where do I throw my empty bottles?'];
+/** Together they touch every topic of both sample pages. Each start goes on with the next ones. */
+const QUESTIONS = [
+  'Can my friends stay until 11 PM?',
+  'Where do I throw my empty bottles?',
+  'What time can I check in?',
+  'Can I check out later?',
+  'From what time should I be quiet?',
+  'Where can I park my car?',
+  'Can I smoke on the balcony?',
+  'Can I bring my dog?',
+  'Do I have to leave a deposit?',
+  'What happens if I lose my key?',
+  'When can I use the gym or the pool?',
+  'Who can help me at night?',
+];
+/** No page answers this one, so the list of what is missing has an entry. */
+const NOT_ON_ANY_PAGE = 'Is there a baby bed?';
+let nextQuestion = Math.floor(Date.now() / 1000) % QUESTIONS.length;
 const { staffApiKey, port, publicUrl } = loadConfig(process.env);
 const address = `http://localhost:${port}`;
 const random = seededRandom(2026);
@@ -56,8 +73,10 @@ for (const building of await call<BuildingReply[]>(staffApiKey, 'GET', '/v1/staf
       session = await call(token, 'PUT', `/v1/guest/attempts/${session.attempt?.id}/answers/${question.id}`, { pickedOptionIds });
     }
     if (session.attempt?.result?.passed) passed += 1;
-    const question = QUESTIONS[number - 1];
-    if (question) await call(token, 'POST', '/v1/guest/questions', { question });
+    if (number <= 3) {
+      const question = number === 3 ? NOT_ON_ANY_PAGE : QUESTIONS[nextQuestion++ % QUESTIONS.length];
+      await call(token, 'POST', '/v1/guest/questions', { question });
+    }
     // The front desk already talked to some of them.
     const line = await call<{ guest: GuestLineReply }>(staffApiKey, 'GET', `${path}/guests/${guestRef}`);
     if (line.guest.goOver.length > 0 && number % 4 === 0) await call(staffApiKey, 'PUT', `${path}/guests/${guestRef}/explained`, { explained: true });

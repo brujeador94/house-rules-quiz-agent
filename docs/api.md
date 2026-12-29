@@ -74,7 +74,10 @@ The answer comes with the exact rules behind it. Guests can do the same with the
 ```bash
 curl -s -X POST "$DESK/questions" -H "$STAFF" -H "$JSON" -d '{"question":"Can my friends stay until 11 PM?"}' |
   jq '{outcome, text, rules}'
+curl -s "$DESK/rules" -H "$STAFF" | jq '.[] | {topic, rules: (.rules | length)}'
 ```
+
+The second call returns every rule by topic, word for word. The pages offer the topics when a question has no answer.
 
 ## 7. Operations looks at the whole picture
 
@@ -90,6 +93,16 @@ curl -s -X PUT "$API/staff/buildings/hill-house" -H "$STAFF" -H "$JSON" \
   -d '{"rulesUrl":"https://raw.githubusercontent.com/OWNER/REPO/main/rules.md"}'
 curl -s -X POST "$API/staff/buildings/harbor-lofts/quiz" -H "$STAFF" -H "$JSON" \
   -d '{"strategy":"by_section"}' | jq '{origin, report}'
+```
+
+## A public demo
+
+With `PUBLIC_DEMO=true` a visitor gets a quiz link without a key. `npm run start:demo` turns it on. Everywhere else the
+list is empty and the second call answers 404.
+
+```bash
+curl -s "$API/demo/buildings" | jq
+curl -s -X POST "$API/demo/buildings/harbor-lofts/invitations" -H "$JSON" -d '{}' | jq -r .url
 ```
 
 ## Errors
