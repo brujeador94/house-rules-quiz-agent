@@ -18,20 +18,20 @@ Two buttons on the start page open a quiz as a guest: no key, no account, nothin
 dashboard ask for a staff key, and the reviewers have it in my email. The AI is real, the buildings and the guests are
 made up. The free server sleeps when nobody uses it, so the first page can take about a minute.
 
-![The start page: what happens, step by step](docs/images/start.png)
 
 ## HOW TO RUN
 
 You need Node 22.18 or newer. Node 24 is what I recommend.
 
 ```bash
+git clone https://github.com/brujeador94/house-rules-quiz-agent.git
+cd house-rules-quiz-agent
 npm install
 npm run setup      # creates .env with a random staff key, and prints the key
 npm start
 ```
 
-Open http://localhost:3000. The start page explains the steps and leads to the pages of each team, which ask for the
-staff key once. "Try it as a guest" on the page Arrivals opens the quiz with a test booking. To fill every page with
+This is for your own computer: open http://localhost:3000 in a browser there. The start page explains the steps and leads to the pages of each team, which ask for the staff key once. "Try it as a guest" on the page Arrivals opens the quiz with a test booking. To fill every page with
 data, run `npm run demo` in a second terminal: it sends 24 made-up guests through the API.
 
 | Team | Page | What they do there |
@@ -49,7 +49,7 @@ is enough to start. Without any key the app still works: the questions come from
 | Command | What it does |
 |---|---|
 | `npm run start:local` | The same app, with the rules pages served from this folder. No internet needed |
-| `npm run start:demo` | The public demo: made-up guests, and buttons on the start page that open a quiz without a key |
+| `npm run build`, then `npm run start:demo` | The public demo: made-up guests, and buttons on the start page that open a quiz without a key |
 | `npm test` | 255 tests. No key and no internet needed |
 | `npm run models` | Asks every AI model one small question. Shows in seconds which ones work, and why another one does not |
 | `npm run gold` | Sends 74 quiz questions with a known verdict through the checks, and 62 guest questions to "Ask the rules". Counts what they get right |
@@ -130,7 +130,7 @@ checks, and what did the agent do. The same data is at `GET /v1/staff/monitoring
 *A real screen with a made-up week: a script played the guests and the models.*
 
 With two free Langfuse keys in `.env`, every run is also a trace in Langfuse, with each step, prompt, reply, time and
-token count. The dashboard links to it, and says so when Langfuse refuses the keys. Nothing about a guest is sent there.
+token count. The dashboard links to it, and says so when Langfuse refuses the keys. It gets the questions that guests ask, with emails and phone numbers masked, but no booking and no score.
 
 ![One run in Langfuse, step by step](docs/images/langfuse.png)
 
