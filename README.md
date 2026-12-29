@@ -294,8 +294,13 @@ and no key is in this repository, and nobody may reuse the code without asking m
   `command-a` now, which answers at once. `npm run eval -- --one` shows in seconds who writes and who checks. In a third run Cohere checked a quiz of 6 questions: all were right at the first try, in 10 seconds.
 
 ## TIME SPENT
+- Reading the brief and understanding the business problem: 20 min
+- Building with AI (Claude): 2 h 45 min
+- Testing: 40 min
+- Debugging: 30 min
+- Publishing (GitHub, video, live demo): 1 h 10 min
 
-About 3 hours 50 minutes of my own time: the brief, the decisions, the tests with real keys, and publishing.
+Total: about 5 h 25 min of my own time.
 
 ## LICENSE
 
