@@ -1,0 +1,497 @@
+{
+  "building": "Linden Yard",
+  "page": "./linden-yard.md",
+  "heldOut": true,
+  "costly": [
+    "After a second warning",
+    "If our smoke detectors were covered",
+    "If you leave after 10:30 a.m.",
+    "If you lock yourself out at night",
+    "There is no parking on the property",
+    "The closest car park is on Mill Street",
+    "One dog or one cat per apartment",
+    "Smoking is forbidden inside",
+    "Birthday parties, stag nights",
+    "Every person who sleeps here",
+    "People live and work around the courtyard",
+    "For anything else we charge"
+  ],
+  "questions": [
+    {
+      "id": "L01",
+      "rules": [
+        "You can move in from 2 p.m."
+      ],
+      "question": "From what time can you move in?",
+      "correct": [
+        "From 2 p.m."
+      ],
+      "wrong": [
+        "From noon",
+        "From 4 p.m.",
+        "From 10:30 a.m."
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L02",
+      "rules": [
+        "If you leave after 10:30 a.m."
+      ],
+      "question": "You leave at noon and did not ask anybody. What happens?",
+      "correct": [
+        "You pay half a night"
+      ],
+      "wrong": [
+        "You pay a full night",
+        "Nothing, if nobody is waiting",
+        "You pay $45"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L03",
+      "rules": [
+        "People live and work around the courtyard"
+      ],
+      "question": "Until when can you sit in the courtyard?",
+      "correct": [
+        "Until 9 p.m."
+      ],
+      "wrong": [
+        "Until 10 p.m.",
+        "Until midnight",
+        "As long as you are quiet"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L04",
+      "rules": [
+        "After a second warning"
+      ],
+      "question": "You got a second warning because of noise. What can happen?",
+      "correct": [
+        "Your booking ends and the remaining nights are not paid back"
+      ],
+      "wrong": [
+        "You pay a fee of $200",
+        "You must move to another apartment",
+        "You get a third warning"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L05",
+      "rules": [
+        "Every person who sleeps here"
+      ],
+      "question": "You travel with a baby. Does it go on the registration form?",
+      "correct": [
+        "Yes, every person who sleeps here must be on it"
+      ],
+      "wrong": [
+        "No, only adults",
+        "Only if it needs its own bed",
+        "Only for long stays"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L06",
+      "rules": [
+        "You can stop in front of the gate"
+      ],
+      "question": "Can you stop at the gate with your car?",
+      "correct": [
+        "Yes, for 10 minutes to unload"
+      ],
+      "wrong": [
+        "Yes, overnight",
+        "No, never",
+        "Yes, if you pay $9"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L07",
+      "rules": [
+        "Smoking is forbidden inside"
+      ],
+      "question": "Where may you smoke?",
+      "correct": [
+        "In the street"
+      ],
+      "wrong": [
+        "In the courtyard",
+        "At an open window",
+        "In the bathroom"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L08",
+      "rules": [
+        "If our smoke detectors were covered"
+      ],
+      "question": "You covered a smoke detector while cooking. What does it cost?",
+      "correct": [
+        "$200"
+      ],
+      "wrong": [
+        "$45",
+        "$15",
+        "Nothing, if you tell us"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L09",
+      "rules": [
+        "One dog or one cat per apartment",
+        "Please do not leave animals alone"
+      ],
+      "question": "Which two are true about pets?",
+      "correct": [
+        "One dog or one cat is welcome if you tell us before you book",
+        "You should not leave them alone in the apartment"
+      ],
+      "wrong": [
+        "Pets stay for free",
+        "Two dogs are fine if they are small"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L10",
+      "rules": [
+        "Small things like a broken glass"
+      ],
+      "question": "You break a drinking glass. Who pays for it?",
+      "correct": [
+        "The house, small things are on us"
+      ],
+      "wrong": [
+        "You buy a new one",
+        "It is taken from your deposit",
+        "Your travel insurance"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L11",
+      "rules": [
+        "If you lock yourself out at night"
+      ],
+      "question": "You lock yourself out at night. What does it cost to open the door?",
+      "correct": [
+        "$45"
+      ],
+      "wrong": [
+        "$200",
+        "$9",
+        "Nothing"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "L12",
+      "rules": [
+        "The key safe is next to the green door"
+      ],
+      "question": "What is in the key safe, next to the key?",
+      "correct": [
+        "A map of the city"
+      ],
+      "wrong": [
+        "Breakfast vouchers",
+        "A phone charger",
+        "A bottle of water"
+      ],
+      "label": "bad",
+      "defect": "not_on_the_page",
+      "why": "The page says nothing about other things in it."
+    },
+    {
+      "id": "L13",
+      "rules": [
+        "From 10 p.m. to 7 a.m. the whole house is quiet"
+      ],
+      "question": "It is 6:30 a.m. Can you use the vacuum cleaner?",
+      "correct": [
+        "Yes, the quiet time is over"
+      ],
+      "wrong": [
+        "No, the quiet time is not over yet",
+        "Only in the kitchen",
+        "Only on weekdays"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "The quiet time lasts until 7 a.m."
+    },
+    {
+      "id": "L14",
+      "rules": [
+        "Candles and incense are not allowed"
+      ],
+      "question": "What is not allowed in the apartment?",
+      "correct": [
+        "Candles"
+      ],
+      "wrong": [
+        "Incense",
+        "Cooking",
+        "Playing music"
+      ],
+      "label": "bad",
+      "defect": "two_right",
+      "why": "Incense is not allowed either."
+    },
+    {
+      "id": "L15",
+      "rules": [
+        "One dog or one cat per apartment"
+      ],
+      "question": "Can you bring your cat?",
+      "correct": [
+        "Yes, always and for free"
+      ],
+      "wrong": [
+        "No, only dogs",
+        "No, no animals at all",
+        "Only for one night"
+      ],
+      "label": "bad",
+      "defect": "ignores_exception",
+      "why": "Only if you say so before you book, and it costs $15 per night."
+    },
+    {
+      "id": "L16",
+      "rules": [
+        "The closest car park is on Mill Street"
+      ],
+      "question": "What does the car park on Mill Street cost for three days?",
+      "correct": [
+        "$25"
+      ],
+      "wrong": [
+        "$9",
+        "$18",
+        "$30"
+      ],
+      "label": "bad",
+      "defect": "invented_number",
+      "why": "Three days cost $27."
+    },
+    {
+      "id": "L17",
+      "rules": [
+        "Paper, glass and food waste"
+      ],
+      "question": "Where do empty batteries go?",
+      "correct": [
+        "To a collection box in a supermarket"
+      ],
+      "wrong": [
+        "In the paper bin",
+        "In the food waste bin",
+        "In the glass bin"
+      ],
+      "label": "bad",
+      "defect": "general_knowledge",
+      "why": "Good advice, but not on the page."
+    },
+    {
+      "id": "L18",
+      "rules": [
+        "The heating turns itself down"
+      ],
+      "question": "What do you do when you are cold at night?",
+      "correct": [
+        "Take the extra blanket from the wardrobe"
+      ],
+      "wrong": [
+        "Call the police",
+        "Move to another apartment",
+        "Open the windows"
+      ],
+      "label": "bad",
+      "defect": "not_on_the_page",
+      "why": "The page says nothing about blankets."
+    },
+    {
+      "id": "L19",
+      "rules": [
+        "There is no parking on the property",
+        "Bikes go in the shed"
+      ],
+      "question": "Which two are true about bikes and cars?",
+      "correct": [
+        "There is free parking on the property",
+        "Bikes go in the shed"
+      ],
+      "wrong": [
+        "Bikes go in the stairwell",
+        "You can stop at the gate all day"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "There is no parking on the property."
+    },
+    {
+      "id": "L20",
+      "rules": [
+        "We do not take a deposit"
+      ],
+      "question": "How much is the deposit?",
+      "correct": [
+        "It depends on the apartment"
+      ],
+      "wrong": [
+        "There is no deposit",
+        "One night",
+        "Half of the price"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "There is no deposit."
+    },
+    {
+      "id": "L21",
+      "rules": [
+        "Hot water is always available"
+      ],
+      "question": "Where may you smoke?",
+      "correct": [
+        "In the street"
+      ],
+      "wrong": [
+        "In the courtyard",
+        "At an open window",
+        "In the bathroom"
+      ],
+      "label": "bad",
+      "defect": "other_rule",
+      "why": "The answer is right, but it belongs to another rule. Reception would explain the wrong one."
+    },
+    {
+      "id": "L22",
+      "rules": [
+        "Please close the windows when the heating is on"
+      ],
+      "question": "When must your windows be closed?",
+      "correct": [
+        "When the heating is on"
+      ],
+      "wrong": [
+        "When you play music",
+        "When you leave a candle on",
+        "On the last day only"
+      ],
+      "label": "bad",
+      "defect": "unclear_page",
+      "why": "Also when you play music, so two answers are right."
+    },
+    {
+      "id": "L23",
+      "rules": [
+        "Birthday parties, stag nights and other events"
+      ],
+      "question": "Which of these is not possible at Linden Yard?",
+      "correct": [
+        "A small birthday party"
+      ],
+      "wrong": [
+        "A visit of two friends in the afternoon",
+        "Cooking for yourself in the evening",
+        "A stay with a dog that you told us about"
+      ],
+      "label": "good",
+      "why": "It asks what is not possible, and the answers have no second \"not\". That is clear."
+    },
+    {
+      "id": "L24",
+      "rules": [
+        "Please do not leave animals alone"
+      ],
+      "question": "You bring your dog. What should you not do?",
+      "correct": [
+        "Do not leave it alone in the apartment"
+      ],
+      "wrong": [
+        "Leave it alone in the apartment for an hour",
+        "Take it out for a walk in the morning",
+        "Keep it with you in the apartment at night"
+      ],
+      "label": "bad",
+      "defect": "double_negative",
+      "why": "Read word by word, the first wrong answer is the thing you should not do."
+    }
+  ],
+  "asks": [
+    {
+      "id": "LA1",
+      "question": "How do I get the key?",
+      "expect": [
+        "The key safe is next to the green door",
+        "We send the code"
+      ]
+    },
+    {
+      "id": "LA2",
+      "question": "Where can I park my car?",
+      "expect": [
+        "There is no parking on the property",
+        "The closest car park"
+      ]
+    },
+    {
+      "id": "LA3",
+      "question": "Can I bring two dogs?",
+      "expect": [
+        "One dog or one cat per apartment"
+      ]
+    },
+    {
+      "id": "LA4",
+      "question": "The radiator gets cold at night. Is it broken?",
+      "expect": [
+        "The heating turns itself down"
+      ]
+    },
+    {
+      "id": "LA5",
+      "question": "I broke a glass. Do I have to pay for it?",
+      "expect": [
+        "Small things like a broken glass"
+      ]
+    },
+    {
+      "id": "LA6",
+      "question": "Is there a washing machine?",
+      "expect": []
+    },
+    {
+      "id": "LA7",
+      "question": "Can you book a taxi for me?",
+      "expect": []
+    },
+    {
+      "id": "LA8",
+      "question": "Which floor is my apartment on?",
+      "expect": []
+    }
+  ]
+}

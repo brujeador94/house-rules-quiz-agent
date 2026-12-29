@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { alertsFor, type AgentState } from '../src/domain/alerts.ts';
+
+const healthy: AgentState = {
+  hasModels: true,
+  quizzes: [{ building: 'Hill House', origin: 'model', independentCheck: true, seconds: 8 }],
+  pagesDown: [],
+  lastCalls: Array.from({ length: 20 }, () => ({ outcome: 'ok' })),
+  firstTry: { checked: 60, accepted: 50 },
+  timeLimitSeconds: 40,
+};
+const quiz = (change: Partial<AgentState['quizzes'][number]>): Partial<AgentState> => ({ quizzes: [{ ...healthy.quizzes[0]!, ...change }] });
+const calls = (...outcomes: string[]) => ({ lastCalls: [...outcomes.map((outcome) => ({ outcome })), ...healthy.lastCalls].slice(0, 20) });
+const alerts = (change: Partial<AgentState> = {}): string[] => alertsFor({ ...healthy, ...change }).map(({ level, title }) => `${level}: ${title}`);
+
+describe('alerts', () => {
+  it('stay quiet when all is well, and at the start when there is no data', () => {
+    assert.deepEqual(alerts(), []);
+    assert.deepEqual(alerts({ quizzes: [], lastCalls: [], firstTry: { checked: 0, accepted: 0 } }), []);
+  });
+
+  it('say when guests get template questions although there are models', () => {
+    assert.deepEqual(alerts(quiz({ origin: 'template' })), ['act: Hill House: guests get template questions']);
+    assert.deepEqual(alerts({ ...quiz({ origin: 'template' }), hasModels: false }), ['watch: No model key is set']);
+  });
+
+  it('say when a rules page is down, and which version guests get', () => {
+    const [alert] = alertsFor({ ...healthy, pagesDown: [{ building: 'Hill House', reason: 'HTTP 404', readAt: '2026-12-28T10:00:00Z' }] });
+    assert.deepEqual([alert?.level, alert?.advice], ['act', 'HTTP 404. Guests get the version we read on 2026-12-28.']);
+    const [never] = alertsFor({ ...healthy, pagesDown: [{ building: 'Hill House', reason: 'HTTP 404', readAt: null }] });
+    assert.match(never?.advice ?? '', /No quiz link can be created/);
+  });
+
+  it('tell single failures from an outage', () => {
+    assert.deepEqual(alerts(calls('timeout', 'ok', 'timeout', 'rate_limited', 'timeout')), []);
+    assert.deepEqual(alerts(calls('timeout', 'ok', 'timeout', 'timeout', 'timeout', 'timeout')), ['watch: 5 of the last 20 model calls failed']);
+    assert.deepEqual(alerts(calls('timeout', 'timeout', 'timeout', 'timeout', 'timeout')), ['act: No model is answering']);
+  });
+
+  it('warn when a model checked its own work, when it was slow, and when most questions fail', () => {
+    assert.deepEqual(alerts(quiz({ independentCheck: false })), ['watch: Hill House: no second opinion']);
+    assert.deepEqual(alerts(quiz({ seconds: 31 })), ['watch: Hill House: the last quiz took 31 seconds']);
+    assert.deepEqual(alerts({ firstTry: { checked: 30, accepted: 14 } }), ['watch: The checks reject many questions']);
+    assert.deepEqual(alerts({ firstTry: { checked: 6, accepted: 1 } }), [], 'six questions are too few to judge');
+  });
+
+  it('put what is urgent first', () => {
+    assert.deepEqual(alerts({ ...quiz({ origin: 'template', seconds: 40 }) }).map((alert) => alert.split(':')[0]), ['act', 'watch']);
+  });
+});

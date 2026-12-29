@@ -1,0 +1,21 @@
+{
+  "building": "Quay House",
+  "page": "./quay-house.md",
+  "heldOut": true,
+  "costly": [
+    "We deduct £50 from your bond",
+    "We take a bond of £300",
+    "If more people stay overnight",
+    "Children are not to go on the quay",
+    "Wearing one on the jetty is compulsory",
+    "Never swim when the red flag is up",
+    "Do not park on the slipway",
+    "Well-behaved dogs can come",
+    "We bill extra cleaning",
+    "Ash stays hot for two days",
+    "This is a strictly non-smoking house",
+    "If the neighbours have to ring us"
+  ],
+  "questions": [],
+  "asks": []
+}

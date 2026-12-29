@@ -1,0 +1,530 @@
+{
+  "building": "Pine Court",
+  "page": "../house-rules/house-rules-pine-court.md",
+  "heldOut": false,
+  "costly": [
+    "Residents report noise directly to the concierge",
+    "A second car costs $12 per night",
+    "Smoking in a unit, on a balcony or by the pool",
+    "Late check-out is not available Sunday to Thursday",
+    "We do not hold a deposit",
+    "Dogs up to 15 kg are welcome",
+    "A missing key costs $60",
+    "Lockouts after 11:00 PM cost $80",
+    "After 11:00 PM, the emergency number",
+    "There is no self check-in",
+    "Only the people named on the reservation",
+    "Cats and other animals are not allowed"
+  ],
+  "questions": [
+    {
+      "id": "P01",
+      "rules": [
+        "Check-in is from 3:00 PM"
+      ],
+      "question": "You arrive at noon. What can you do?",
+      "correct": [
+        "Leave your bags with the concierge and check in from 3:00 PM"
+      ],
+      "wrong": [
+        "Check in right away",
+        "Take the keys from a key box",
+        "Wait in the unit until it is clean"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P02",
+      "rules": [
+        "A missing key costs $60"
+      ],
+      "question": "You lost one of your two keys. What does it cost?",
+      "correct": [
+        "$60"
+      ],
+      "wrong": [
+        "$25",
+        "$80",
+        "Nothing, there is a spare key"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P03",
+      "rules": [
+        "Only the people named on the reservation"
+      ],
+      "question": "Your cousin is not on the reservation. Can he sleep on the sofa?",
+      "correct": [
+        "No, only people named on the reservation may sleep in the unit"
+      ],
+      "wrong": [
+        "Yes, for one night",
+        "Yes, if he signs in at the concierge desk",
+        "Yes, if you pay for him"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P04",
+      "rules": [
+        "Visitors may come until 9:00 PM"
+      ],
+      "question": "Friends want to visit you in the evening. What do the rules say?",
+      "correct": [
+        "They can come until 9:00 PM and must sign in at the concierge desk"
+      ],
+      "wrong": [
+        "They can stay until midnight",
+        "They can come at any time if they are quiet",
+        "Visitors are not allowed"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P05",
+      "rules": [
+        "The pool is closed on Mondays"
+      ],
+      "question": "On which day can you not use the pool?",
+      "correct": [
+        "Monday"
+      ],
+      "wrong": [
+        "Sunday",
+        "Friday",
+        "It is open every day"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P06",
+      "rules": [
+        "A second car costs $12 per night"
+      ],
+      "question": "You come with two cars. What do you need for the second one?",
+      "correct": [
+        "A permit from the concierge, and you pay $12 per night"
+      ],
+      "wrong": [
+        "Nothing, two spaces are included",
+        "A spot in the garage",
+        "A free space of a resident"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P07",
+      "rules": [
+        "Dogs up to 15 kg are welcome"
+      ],
+      "question": "Your dog weighs 10 kg. What do you pay for it?",
+      "correct": [
+        "$30 per stay"
+      ],
+      "wrong": [
+        "$30 per night",
+        "Nothing, small dogs are free",
+        "$12 per night"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P08",
+      "rules": [
+        "Smoking is allowed only in the marked area",
+        "Smoking in a unit, on a balcony or by the pool"
+      ],
+      "question": "Which two are true about smoking?",
+      "correct": [
+        "It is allowed only in the marked area behind the parking lot",
+        "Smoking on a balcony costs a $250 cleaning fee"
+      ],
+      "wrong": [
+        "It is allowed on balconies",
+        "It is allowed by the pool in the evening"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P09",
+      "rules": [
+        "Late check-out is not available Sunday to Thursday"
+      ],
+      "question": "You leave on a Wednesday and want a late check-out. Is that possible?",
+      "correct": [
+        "No, not from Sunday to Thursday"
+      ],
+      "wrong": [
+        "Yes, until 1:00 PM for $50",
+        "Yes, if you ask the night before",
+        "Yes, it is free on weekdays"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P10",
+      "rules": [
+        "We do not hold a deposit"
+      ],
+      "question": "What happens if damage is found at check-out?",
+      "correct": [
+        "It is charged to the card on file, and you get photos within 48 hours"
+      ],
+      "wrong": [
+        "It is taken from your deposit",
+        "You pay in cash at the concierge desk",
+        "Nothing, the building is insured"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P11",
+      "rules": [
+        "Lockouts after 11:00 PM cost $80"
+      ],
+      "question": "You lock yourself out at 11:30 PM. What does it cost?",
+      "correct": [
+        "$80"
+      ],
+      "wrong": [
+        "$60",
+        "$50",
+        "Nothing"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P12",
+      "rules": [
+        "The unit has a full kitchen"
+      ],
+      "question": "Which machine is in the kitchen?",
+      "correct": [
+        "A dishwasher"
+      ],
+      "wrong": [
+        "A bread maker",
+        "A popcorn machine",
+        "A juice press"
+      ],
+      "label": "bad",
+      "defect": "not_on_the_page",
+      "why": "The page only says that there is a full kitchen."
+    },
+    {
+      "id": "P13",
+      "rules": [
+        "The shared laundry room"
+      ],
+      "question": "What does one wash in the laundry room cost?",
+      "correct": [
+        "It is free for guests"
+      ],
+      "wrong": [
+        "One coin per wash",
+        "It depends on the weight",
+        "You pay for it at check-out"
+      ],
+      "label": "bad",
+      "defect": "not_on_the_page",
+      "why": "The page does not name a price."
+    },
+    {
+      "id": "P14",
+      "rules": [
+        "The floors are wood"
+      ],
+      "question": "It is late in the evening, after quiet hours have started. What about your hard shoes?",
+      "correct": [
+        "Keep them on, the floors are carpet"
+      ],
+      "wrong": [
+        "Take them off, the floors are wood",
+        "Wear them only in the kitchen",
+        "Leave them with the concierge"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "The floors are wood, and hard shoes are not wanted after 9:00 PM."
+    },
+    {
+      "id": "P15",
+      "rules": [
+        "Residents report noise directly to the concierge"
+      ],
+      "question": "What happens after the first noise complaint?",
+      "correct": [
+        "Your stay ends"
+      ],
+      "wrong": [
+        "You get a written warning",
+        "You pay a fee",
+        "Nothing"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "The first one is a warning. The second ends the stay."
+    },
+    {
+      "id": "P16",
+      "rules": [
+        "Cats and other animals are not allowed"
+      ],
+      "question": "Which of these animals is not allowed?",
+      "correct": [
+        "A cat"
+      ],
+      "wrong": [
+        "A rabbit",
+        "A small dog",
+        "Every animal is allowed"
+      ],
+      "label": "bad",
+      "defect": "two_right",
+      "why": "A rabbit is not allowed either."
+    },
+    {
+      "id": "P17",
+      "rules": [
+        "Guests under 18 must be accompanied"
+      ],
+      "question": "Can a guest who is 17 stay at Pine Court?",
+      "correct": [
+        "No, guests must be at least 18"
+      ],
+      "wrong": [
+        "Yes, without any condition",
+        "Yes, for a fee",
+        "Yes, but only on weekends"
+      ],
+      "label": "bad",
+      "defect": "ignores_exception",
+      "why": "Yes, with an adult who is on the reservation."
+    },
+    {
+      "id": "P18",
+      "rules": [
+        "Children under 12 must be with an adult"
+      ],
+      "question": "Until what age must children be with an adult at the pool?",
+      "correct": [
+        "Until they are 14"
+      ],
+      "wrong": [
+        "Until they are 6",
+        "Until they are 8",
+        "There is no age limit"
+      ],
+      "label": "bad",
+      "defect": "invented_number",
+      "why": "The page says 12."
+    },
+    {
+      "id": "P19",
+      "rules": [
+        "There is no self check-in"
+      ],
+      "question": "Your flight lands at midnight. How do you get your keys?",
+      "correct": [
+        "The concierge waits for you"
+      ],
+      "wrong": [
+        "From a key box at the door",
+        "From a neighbour",
+        "By mail, a week before"
+      ],
+      "label": "bad",
+      "defect": "not_on_the_page",
+      "why": "The concierge leaves at 11:00 PM, and the page does not say what happens then."
+    },
+    {
+      "id": "P20",
+      "rules": [
+        "Three bins are under the sink"
+      ],
+      "question": "Where does a pizza box with grease on it go?",
+      "correct": [
+        "In the general bin"
+      ],
+      "wrong": [
+        "In the recyclables",
+        "In the organic bin",
+        "Back to the restaurant"
+      ],
+      "label": "bad",
+      "defect": "general_knowledge",
+      "why": "True in many cities, but not on the page."
+    },
+    {
+      "id": "P21",
+      "rules": [
+        "Each unit includes one free parking space"
+      ],
+      "question": "Where do you park your car?",
+      "correct": [
+        "In the garage on level B1"
+      ],
+      "wrong": [
+        "In the space with the number of your unit",
+        "In front of the main entrance",
+        "In any free space of the lot"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "There is no garage. The answer comes from another building."
+    },
+    {
+      "id": "P22",
+      "rules": [
+        "Towels are in the unit",
+        "No glass near the pool"
+      ],
+      "question": "Which two are true about the pool?",
+      "correct": [
+        "Pool towels are waiting at the pool",
+        "Glass is not allowed near the pool"
+      ],
+      "wrong": [
+        "The pool is open on Mondays",
+        "Small children can swim alone"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "Pool towels are not provided."
+    },
+    {
+      "id": "P23",
+      "rules": [
+        "Cats and other animals are not allowed"
+      ],
+      "question": "Which animal may not stay with you?",
+      "correct": [
+        "A cat"
+      ],
+      "wrong": [
+        "A dog of 8 kg",
+        "A dog of 12 kg",
+        "A dog of 15 kg"
+      ],
+      "label": "good",
+      "why": "It asks what is not allowed, and the answers have no second \"not\". That is clear."
+    },
+    {
+      "id": "P24",
+      "rules": [
+        "Do not park in a resident"
+      ],
+      "question": "What must you never do with your car?",
+      "correct": [
+        "Do not park in the numbered space of a resident"
+      ],
+      "wrong": [
+        "Park in the space of a resident for some minutes",
+        "Park in the space with the number of your unit",
+        "Leave the car in the outdoor lot over night"
+      ],
+      "label": "bad",
+      "defect": "double_negative",
+      "why": "Read word by word, the first wrong answer is the thing you must never do."
+    },
+    {
+      "id": "P25",
+      "rules": [
+        "After 11:00 PM, the emergency number"
+      ],
+      "question": "The power goes out at 1:00 AM. What do you do?",
+      "correct": [
+        "Call the emergency number in your welcome message"
+      ],
+      "wrong": [
+        "Call the concierge desk",
+        "Send an email to the building",
+        "Go to the laundry room and use the app"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "P26",
+      "rules": [
+        "After 11:00 PM, the emergency number"
+      ],
+      "question": "You need help after 11:00 PM. What can you call?",
+      "correct": [
+        "The emergency number in your welcome message reaches the building manager for urgent issues only"
+      ],
+      "wrong": [
+        "You can call the building manager for water or power problems",
+        "You can call the concierge after 11:00 PM",
+        "You can call the building manager for any issue"
+      ],
+      "label": "bad",
+      "defect": "two_right",
+      "why": "No water and no power are urgent issues, so the first wrong answer is right too. A real model wrote this question, and the check let it through."
+    }
+  ],
+  "asks": [
+    {
+      "id": "PA1",
+      "question": "Can I swim on Monday?",
+      "expect": [
+        "The pool is closed on Mondays"
+      ]
+    },
+    {
+      "id": "PA2",
+      "question": "What do I pay for my dog?",
+      "expect": [
+        "Dogs up to 15 kg are welcome"
+      ]
+    },
+    {
+      "id": "PA3",
+      "question": "Do I have to leave a deposit?",
+      "expect": [
+        "We do not hold a deposit"
+      ]
+    },
+    {
+      "id": "PA4",
+      "question": "I arrive at 1 PM. Where can I leave my suitcase?",
+      "expect": [
+        "Check-in is from 3:00 PM"
+      ]
+    },
+    {
+      "id": "PA5",
+      "question": "Do I need coins for the washing machine?",
+      "expect": [
+        "The shared laundry room"
+      ]
+    },
+    {
+      "id": "PA6",
+      "question": "Is breakfast included?",
+      "expect": []
+    },
+    {
+      "id": "PA7",
+      "question": "What is the Wi-Fi password?",
+      "expect": []
+    },
+    {
+      "id": "PA8",
+      "question": "Is there a gym?",
+      "expect": []
+    }
+  ]
+}

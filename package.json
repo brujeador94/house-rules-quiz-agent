@@ -1,0 +1,44 @@
+{
+  "name": "house-rules-quiz-agent",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Turns a building's house rules (Markdown at a URL) into a scored pre-arrival quiz for guests.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "setup": "node --disable-warning=ExperimentalWarning scripts/setup.ts",
+    "build": "tsc -p web",
+    "start": "npm run build && node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/server.ts",
+    "start:local": "npm run build && node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/start-local.ts",
+    "start:demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/start-demo.ts",
+    "dev": "npm run build && node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch src/server.ts",
+    "demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/demo.ts",
+    "eval": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/eval.ts",
+    "gold": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/gold.ts",
+    "gold:label": "node --disable-warning=ExperimentalWarning scripts/gold-label.ts",
+    "typecheck": "tsc -p . && tsc -p web --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.1",
+    "@fastify/static": "^11.0.0",
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
+    "@langfuse/otel": "^6.2.0",
+    "@langfuse/tracing": "^6.2.0",
+    "@mastra/core": "^1.91.0",
+    "@opentelemetry/core": "^2.12.2",
+    "@opentelemetry/sdk-trace-node": "^2.12.2",
+    "fastify": "^5.12.10",
+    "fastify-type-provider-zod": "^7.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

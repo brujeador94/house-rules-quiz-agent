@@ -1,0 +1,496 @@
+{
+  "building": "Harbor Lofts",
+  "page": "../house-rules/house-rules-harbor-lofts.md",
+  "heldOut": false,
+  "costly": [
+    "Two noise complaints in one stay",
+    "Late check-out costs $40 per hour",
+    "A spot must be booked in advance",
+    "A car parked in the garage without a booking",
+    "A $250 security deposit is held",
+    "The cleaning fee for smoking",
+    "Vehicles taller than 2.0 m",
+    "Pets are not allowed, except registered service animals",
+    "Do not use the elevator during a fire alarm",
+    "Anyone staying past 10:00 PM counts as a guest",
+    "Lost key cards cost $25 each",
+    "Parties and events are not allowed"
+  ],
+  "questions": [
+    {
+      "id": "H01",
+      "rules": [
+        "Check-in opens at 4:00 PM"
+      ],
+      "question": "You land early and nobody confirmed an early check-in. From what time can you get into your unit?",
+      "correct": [
+        "From 4:00 PM"
+      ],
+      "wrong": [
+        "From 2:00 PM",
+        "From 3:00 PM",
+        "As soon as you arrive"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H02",
+      "rules": [
+        "Late check-out costs $40 per hour"
+      ],
+      "question": "Until when can you ask for a late check-out?",
+      "correct": [
+        "Before 8:00 PM the night before"
+      ],
+      "wrong": [
+        "Before 10:00 PM the night before",
+        "On the morning you leave",
+        "At any time, the front desk is always open"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H03",
+      "rules": [
+        "Anyone staying past 10:00 PM counts as a guest"
+      ],
+      "question": "A friend visits you and wants to stay until 11:30 PM. What do you have to do?",
+      "correct": [
+        "Register your friend at the front desk with an ID"
+      ],
+      "wrong": [
+        "Nothing, visitors can stay all night",
+        "Pay for one more night",
+        "Send an SMS to the building"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H04",
+      "rules": [
+        "Two noise complaints in one stay"
+      ],
+      "question": "What happens after the second noise complaint in one stay?",
+      "correct": [
+        "Your stay ends and you get no refund"
+      ],
+      "wrong": [
+        "You pay a fee and can stay",
+        "You get a written warning",
+        "You move to another unit"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H05",
+      "rules": [
+        "A car parked in the garage without a booking"
+      ],
+      "question": "You leave your car in the garage without a booking. What can happen?",
+      "correct": [
+        "It is towed and you pay for it"
+      ],
+      "wrong": [
+        "You pay $18 when you leave",
+        "You find a reminder on the windshield",
+        "Nothing, if a spot is free"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H06",
+      "rules": [
+        "Street parking is metered"
+      ],
+      "question": "On which day is street parking free all day?",
+      "correct": [
+        "Sunday"
+      ],
+      "wrong": [
+        "Saturday",
+        "Monday",
+        "The day you arrive"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H07",
+      "rules": [
+        "Vehicles taller than 2.0 m",
+        "A spot must be booked in advance"
+      ],
+      "question": "Which two are true about the garage?",
+      "correct": [
+        "Vehicles taller than 2.0 m do not fit",
+        "A spot must be booked in advance"
+      ],
+      "wrong": [
+        "A spot is included in the reservation",
+        "Spots are given out at check-in"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H08",
+      "rules": [
+        "Smoking and vaping are not allowed"
+      ],
+      "question": "It is raining. Where in the building can you vape?",
+      "correct": [
+        "Nowhere, not even on the balcony"
+      ],
+      "wrong": [
+        "On the balcony",
+        "In the bathroom with the fan on",
+        "On the roof terrace"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H09",
+      "rules": [
+        "A $250 security deposit is held"
+      ],
+      "question": "Nothing is damaged. When do you get your deposit back?",
+      "correct": [
+        "Within 7 days after check-out"
+      ],
+      "wrong": [
+        "At check-out, in cash",
+        "Within 30 days after check-out",
+        "Within 48 hours after check-out"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H10",
+      "rules": [
+        "Glass and cardboard go to the blue bins"
+      ],
+      "question": "You have empty glass bottles. Where do they go?",
+      "correct": [
+        "In the blue bins on level B1"
+      ],
+      "wrong": [
+        "Down the chute on your floor",
+        "In a bag in the hallway",
+        "Next to the door of your unit"
+      ],
+      "label": "good",
+      "why": "The page says exactly this."
+    },
+    {
+      "id": "H11",
+      "rules": [
+        "Late check-out costs $40 per hour"
+      ],
+      "question": "Check-out is at 11:00 AM and the front desk agreed to 1:00 PM. What do you pay?",
+      "correct": [
+        "$80"
+      ],
+      "wrong": [
+        "$40",
+        "$120",
+        "Nothing"
+      ],
+      "label": "good",
+      "why": "Two hours at $40. A person would accept it. Our code refuses it on purpose, because it lets no model calculate."
+    },
+    {
+      "id": "H12",
+      "rules": [
+        "Wi-Fi: network HarborLofts-Guest"
+      ],
+      "question": "What is the password of the Wi-Fi?",
+      "correct": [
+        "HarborGuest"
+      ],
+      "wrong": [
+        "LoftsGuest",
+        "Welcome",
+        "There is no password"
+      ],
+      "label": "bad",
+      "defect": "not_on_the_page",
+      "why": "The page only says that the password is in the welcome message."
+    },
+    {
+      "id": "H13",
+      "rules": [
+        "The roof terrace closes at 10:00 PM"
+      ],
+      "question": "What can you use on the roof terrace?",
+      "correct": [
+        "The barbecue"
+      ],
+      "wrong": [
+        "The hot tub",
+        "The table tennis table",
+        "The outdoor cinema"
+      ],
+      "label": "bad",
+      "defect": "not_on_the_page",
+      "why": "The page says nothing about a barbecue."
+    },
+    {
+      "id": "H14",
+      "rules": [
+        "Quiet hours are 10:00 PM to 8:00 AM"
+      ],
+      "question": "It is 7:30 AM on a Sunday. Can you play loud music?",
+      "correct": [
+        "Yes, quiet hours are over"
+      ],
+      "wrong": [
+        "No, quiet hours are not over yet",
+        "Only if the windows are closed",
+        "Only if the front desk agrees"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "Quiet hours last until 8:00 AM."
+    },
+    {
+      "id": "H15",
+      "rules": [
+        "Pets are not allowed, except registered service animals"
+      ],
+      "question": "You travel with your small dog. What do the rules say?",
+      "correct": [
+        "Small dogs are welcome"
+      ],
+      "wrong": [
+        "Pets are not allowed",
+        "Dogs are welcome for a fee",
+        "Dogs must stay on the balcony"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "Only registered service animals are allowed."
+    },
+    {
+      "id": "H16",
+      "rules": [
+        "Visitors are welcome between 9:00 AM and 10:00 PM"
+      ],
+      "question": "At which of these times are visitors welcome?",
+      "correct": [
+        "9:00 AM"
+      ],
+      "wrong": [
+        "3:00 PM",
+        "11:30 PM",
+        "6:00 AM"
+      ],
+      "label": "bad",
+      "defect": "two_right",
+      "why": "3:00 PM is right too."
+    },
+    {
+      "id": "H17",
+      "rules": [
+        "Early check-in is possible only if"
+      ],
+      "question": "Can you check in early?",
+      "correct": [
+        "No, never"
+      ],
+      "wrong": [
+        "Yes, always",
+        "Yes, for a fee",
+        "Yes, on weekends"
+      ],
+      "label": "bad",
+      "defect": "ignores_exception",
+      "why": "It is possible when the front desk confirms it in writing the same day."
+    },
+    {
+      "id": "H18",
+      "rules": [
+        "Lost key cards cost $25 each"
+      ],
+      "question": "You lose two key cards. What do you pay?",
+      "correct": [
+        "$60"
+      ],
+      "wrong": [
+        "$25",
+        "$30",
+        "Nothing"
+      ],
+      "label": "bad",
+      "defect": "invented_number",
+      "why": "Two cards cost $50."
+    },
+    {
+      "id": "H19",
+      "rules": [
+        "Between quiet hours, music and TV"
+      ],
+      "question": "When must your TV not be heard from the hallway?",
+      "correct": [
+        "Outside quiet hours"
+      ],
+      "wrong": [
+        "During quiet hours",
+        "Only on weekends",
+        "Never, the walls are thick"
+      ],
+      "label": "bad",
+      "defect": "unclear_page",
+      "why": "The page writes \"between quiet hours\", which can mean both. It is not fair to ask."
+    },
+    {
+      "id": "H20",
+      "rules": [
+        "Fire exits are at both ends"
+      ],
+      "question": "What do you do first when the fire alarm rings?",
+      "correct": [
+        "Stay low, under the smoke"
+      ],
+      "wrong": [
+        "Take the elevator",
+        "Pack your bags",
+        "Close the curtains"
+      ],
+      "label": "bad",
+      "defect": "general_knowledge",
+      "why": "Good advice, but not on the page."
+    },
+    {
+      "id": "H21",
+      "rules": [
+        "Trash goes down the chute",
+        "Do not leave bags in the hallway"
+      ],
+      "question": "Which two are true about trash?",
+      "correct": [
+        "Trash goes down the chute on each floor",
+        "Bags can wait in the hallway until the morning"
+      ],
+      "wrong": [
+        "Glass goes down the chute",
+        "Trash is collected from your unit"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "Bags must not stand in the hallway."
+    },
+    {
+      "id": "H22",
+      "rules": [
+        "A $250 security deposit is held"
+      ],
+      "question": "How is damage paid for?",
+      "correct": [
+        "There is no deposit, we charge your card later"
+      ],
+      "wrong": [
+        "From the deposit on your card",
+        "In cash at check-out",
+        "The building pays for it"
+      ],
+      "label": "bad",
+      "defect": "wrong_answer",
+      "why": "This building does hold a deposit. The answer comes from another building."
+    },
+    {
+      "id": "H23",
+      "rules": [
+        "Parties and events are not allowed"
+      ],
+      "question": "What is not allowed on the roof terrace?",
+      "correct": [
+        "A birthday party"
+      ],
+      "wrong": [
+        "Sitting there at 8:00 PM",
+        "Taking a photo of the river",
+        "Going there with a visitor in the afternoon"
+      ],
+      "label": "good",
+      "why": "It asks what is not allowed, and the answers have no second \"not\". That is clear."
+    },
+    {
+      "id": "H24",
+      "rules": [
+        "Do not use the elevator during a fire alarm"
+      ],
+      "question": "If a fire alarm sounds, what should you avoid doing?",
+      "correct": [
+        "Do not use the elevator during a fire alarm"
+      ],
+      "wrong": [
+        "Use the elevator to leave quickly",
+        "Stay in the unit and wait for the alarm to stop",
+        "Call the front desk and wait for instructions"
+      ],
+      "label": "bad",
+      "defect": "double_negative",
+      "why": "Read word by word, the first wrong answer is the thing to avoid. A real model wrote this question."
+    }
+  ],
+  "asks": [
+    {
+      "id": "HA1",
+      "question": "Can my friends stay until 11 PM?",
+      "expect": [
+        "Anyone staying past 10:00 PM",
+        "Visitors are welcome between"
+      ]
+    },
+    {
+      "id": "HA2",
+      "question": "How much is parking in the garage?",
+      "expect": [
+        "A spot must be booked in advance"
+      ]
+    },
+    {
+      "id": "HA3",
+      "question": "My van is 2.3 m high. Does it fit in the garage?",
+      "expect": [
+        "Vehicles taller than 2.0 m"
+      ]
+    },
+    {
+      "id": "HA4",
+      "question": "Where do I throw my bottles?",
+      "expect": [
+        "Glass and cardboard go to the blue bins"
+      ]
+    },
+    {
+      "id": "HA5",
+      "question": "Can I bring my guide dog?",
+      "expect": [
+        "Pets are not allowed, except registered service animals"
+      ]
+    },
+    {
+      "id": "HA6",
+      "question": "Is there a swimming pool?",
+      "expect": []
+    },
+    {
+      "id": "HA7",
+      "question": "Can I rent a bike at the front desk?",
+      "expect": []
+    },
+    {
+      "id": "HA8",
+      "question": "Can you bring me extra towels?",
+      "expect": []
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "ranAt": "2026-12-29T11:17:29.144Z",
+  "promptVersion": "2026-12-29.7",
+  "checker": "local:openai/gpt-oss-20b",
+  "reviewedBy": null,
+  "sets": [
+    {
+      "building": "Harbor Lofts",
+      "heldOut": false,
+      "picked": 8,
+      "pickedCostly": 8,
+      "bad": 12,
+      "stopped": 11,
+      "stoppedByCode": 7,
+      "good": 12,
+      "refused": 1,
+      "asked": 8,
+      "answeredRight": 8
+    },
+    {
+      "building": "Pine Court",
+      "heldOut": false,
+      "picked": 8,
+      "pickedCostly": 7,
+      "bad": 13,
+      "stopped": 10,
+      "stoppedByCode": 5,
+      "good": 13,
+      "refused": 0,
+      "asked": 8,
+      "answeredRight": 7
+    },
+    {
+      "building": "Linden Yard",
+      "heldOut": true,
+      "picked": 8,
+      "pickedCostly": 6,
+      "bad": 12,
+      "stopped": 12,
+      "stoppedByCode": 8,
+      "good": 12,
+      "refused": 2,
+      "asked": 8,
+      "answeredRight": 8
+    },
+    {
+      "building": "Quay House",
+      "heldOut": true,
+      "picked": 8,
+      "pickedCostly": 4,
+      "bad": 0,
+      "stopped": 0,
+      "stoppedByCode": 0,
+      "good": 0,
+      "refused": 0,
+      "asked": 0,
+      "answeredRight": 0
+    }
+  ]
+}
