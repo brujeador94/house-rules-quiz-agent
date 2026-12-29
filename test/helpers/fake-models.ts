@@ -78,9 +78,9 @@ export async function startFakeModels(names: string[] = ['model-a', 'model-b']):
 
 type Schema = { properties: Record<string, Schema> };
 
-/** Cohere gets the schema in another place than the others, and without a name. */
-function taskOf(format: { schema?: Schema; json_schema?: { schema: Schema } }): FakeRequest['task'] {
-  const fields = (format.json_schema?.schema ?? format.schema)?.properties ?? {};
+/** Cohere gets the schema itself where the others get a name and a schema. */
+function taskOf(format: { json_schema: Schema | { schema: Schema } }): FakeRequest['task'] {
+  const fields = ('schema' in format.json_schema ? format.json_schema.schema : format.json_schema).properties;
   if ('answer' in fields) return 'answer';
   return Object.values(fields).some((slot) => 'question' in slot.properties) ? 'write' : 'check';
 }

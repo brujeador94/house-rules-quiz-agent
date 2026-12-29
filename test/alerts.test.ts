@@ -2,17 +2,22 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { alertsFor, type AgentState } from '../src/domain/alerts.ts';
 
+type Call = AgentState['lastCalls'][number];
+const call = (outcome: string, change: Partial<Call> = {}): Call => ({ provider: 'groq', model: 'gpt-oss-120b', outcome, httpStatus: 200, ...change });
+
 const healthy: AgentState = {
   hasModels: true,
   quizzes: [{ building: 'Hill House', origin: 'model', independentCheck: true, seconds: 8 }],
   pagesDown: [],
-  lastCalls: Array.from({ length: 20 }, () => ({ outcome: 'ok' })),
+  lastCalls: Array.from({ length: 20 }, () => call('ok')),
   firstTry: { checked: 60, accepted: 50 },
   timeLimitSeconds: 40,
   langfuseProblem: null,
 };
 const quiz = (change: Partial<AgentState['quizzes'][number]>): Partial<AgentState> => ({ quizzes: [{ ...healthy.quizzes[0]!, ...change }] });
-const calls = (...outcomes: string[]) => ({ lastCalls: [...outcomes.map((outcome) => ({ outcome })), ...healthy.lastCalls].slice(0, 20) });
+const calls = (...first: Array<string | Call>) => ({
+  lastCalls: [...first.map((one) => (typeof one === 'string' ? call(one, { httpStatus: null }) : one)), ...healthy.lastCalls].slice(0, 20),
+});
 const alerts = (change: Partial<AgentState> = {}): string[] => alertsFor({ ...healthy, ...change }).map(({ level, title }) => `${level}: ${title}`);
 
 describe('alerts', () => {
@@ -37,6 +42,15 @@ describe('alerts', () => {
     assert.deepEqual(alerts(calls('timeout', 'ok', 'timeout', 'rate_limited', 'timeout')), []);
     assert.deepEqual(alerts(calls('timeout', 'ok', 'timeout', 'timeout', 'timeout', 'timeout')), ['watch: 5 of the last 20 AI calls failed']);
     assert.deepEqual(alerts(calls('timeout', 'timeout', 'timeout', 'timeout', 'timeout')), ['act: No AI model is answering']);
+
+    // The first live run: the key of one provider was refused five times, and the next model did the work.
+    const cohere = (httpStatus: number, outcome = 'http_error') => call(outcome, { provider: 'cohere', model: 'command-a-03-2025', httpStatus });
+    const refused = calls(...Array.from({ length: 5 }, () => [call('ok'), cohere(401)]).flat());
+    assert.deepEqual(alerts(refused), ['watch: Cohere refuses the key'], 'one alert with the reason, and not a second one about five failures');
+    assert.match(alertsFor({ ...healthy, ...refused })[0]?.advice ?? '', /HTTP 401.*COHERE_API_KEY/);
+    assert.deepEqual(alerts(calls(cohere(404))), ['watch: Cohere refuses our calls']);
+    assert.deepEqual(alerts(calls(cohere(200, 'ok'), cohere(401))), [], 'the key works again');
+    assert.deepEqual(alerts(calls(cohere(503))), [], 'an error on its side can end by itself');
   });
 
   it('warn when a model checked its own work, when it was slow, and when most questions fail', () => {

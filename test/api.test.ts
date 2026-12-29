@@ -522,6 +522,13 @@ describe('monitoring', () => {
     assert.deepEqual([harbor?.links, harbor?.finished, harbor?.passed, harbor?.toExplain, harbor?.explained], [1, 1, 0, 1, 0]);
     assert.deepEqual(body.alerts.map((alert) => alert.title), ['Pine Court Residences: guests get template questions']);
     assert.doesNotMatch(JSON.stringify(body), /BOOK-|test-key/);
+
+    // A provider that refuses the key: the quiz is complete, and the dashboard says why one model stays out.
+    fake.behave((request, good) => (request.model === 'model-b' ? { status: 401 } : { content: good() }));
+    await test.staff('POST', '/buildings/pine-court/quiz', {});
+    const later = (await test.staff<MonitoringReply>('GET', '/monitoring?days=7')).body;
+    assert.ok(later.models.find(({ model }) => model === 'fake:model-b')?.failures.some(({ outcome }) => outcome === 'refused'));
+    assert.ok(later.alerts.some(({ title }) => title === 'fake refuses the key'), JSON.stringify(later.alerts));
   });
 
   it('looks only at the days asked for, but alerts look at now', async (t) => {

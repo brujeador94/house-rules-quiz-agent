@@ -16,7 +16,7 @@ export interface AgentState {
   quizzes: Array<{ building: string; origin: 'model' | 'mixed' | 'template'; independentCheck: boolean | null; seconds: number }>;
   pagesDown: Array<{ building: string; reason: string; readAt: string | null }>;
   /** Newest first. */
-  lastCalls: Array<{ outcome: string }>;
+  lastCalls: Array<{ provider: string; model: string; outcome: string; httpStatus: number | null }>;
   /** Questions of the latest quizzes that were checked, and how many passed at the first try. */
   firstTry: { checked: number; accepted: number };
   timeLimitSeconds: number;
@@ -32,6 +32,8 @@ const FIRST_TRY_SHARE = 0.6;
 const QUESTIONS_NEEDED = 12;
 const SLOW_SHARE_OF_LIMIT = 0.75;
 
+const COMPANY: Record<string, string> = { groq: 'Groq', cohere: 'Cohere', openrouter: 'OpenRouter', local: 'The local model' };
+
 export function alertsFor(state: AgentState): Alert[] {
   const alerts: Alert[] = [];
   const act = (title: string, advice: string): number => alerts.push({ level: 'act', title, advice });
@@ -45,7 +47,21 @@ export function alertsFor(state: AgentState): Alert[] {
   }
 
   const calls = state.lastCalls.slice(0, CALLS_TO_LOOK_AT);
-  const failed = calls.filter(({ outcome }) => outcome !== 'ok');
+  // Who says no once will say no again, so this does not wait for five failures. One alert per provider.
+  const refusing = new Set<string>();
+  for (const call of calls) {
+    const newest = calls.find(({ model }) => model === call.model);
+    if (call !== newest || !isRefused(call) || refusing.has(call.provider)) continue;
+    refusing.add(call.provider);
+    const name = COMPANY[call.provider] ?? call.provider;
+    if (call.httpStatus === 401 || call.httpStatus === 403) {
+      watch(`${name} refuses the key`, `HTTP ${call.httpStatus}. Copy it again into ${call.provider.toUpperCase()}_API_KEY in the .env file, without spaces, and restart. "npm run models" shows if it works. Until then the next AI model does this work.`);
+    } else {
+      watch(`${name} refuses our calls`, `HTTP ${call.httpStatus} for ${call.model}. "npm run models" shows the full reason. Until then the next AI model does this work.`);
+    }
+  }
+
+  const failed = calls.filter(({ outcome, provider }) => outcome !== 'ok' && !refusing.has(provider));
   if (calls.length >= FAILED_IN_A_ROW && calls.slice(0, FAILED_IN_A_ROW).every(({ outcome }) => outcome !== 'ok')) {
     act('No AI model is answering', `The last ${FAILED_IN_A_ROW} calls failed. Check the keys and the limits of the providers.`);
   } else if (failed.length >= FAILED_CALLS_TO_WATCH) {
@@ -81,4 +97,9 @@ export function alertsFor(state: AgentState): Alert[] {
     );
   }
   return alerts.sort((a, b) => a.level.localeCompare(b.level));
+}
+
+/** The provider answered and said no. Not a rate limit, which ends by itself, and not an error on its side. */
+function isRefused({ outcome, httpStatus }: AgentState['lastCalls'][number]): boolean {
+  return outcome === 'http_error' && httpStatus !== null && httpStatus < 500;
 }

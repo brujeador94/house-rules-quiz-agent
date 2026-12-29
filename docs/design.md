@@ -133,6 +133,8 @@ content security policy allows nothing from anywhere else.
 | Failure | What the guest sees | What we see |
 |---|---|---|
 | A model is slow, down or over its limit | Nothing. The next model takes over | The call with its reason, in `llm_calls` and on the dashboard |
+| A provider refuses its key | Nothing. The next model takes over | An alert that names the line in `.env` |
+| Cohere refuses the form of our request | Nothing. We ask again in a plainer form, and check the reply as always | `npm run models` says what it refused |
 | All models are down | A quiz from templates | "Written from templates" and the reason |
 | The rules page is down | The quiz from the last version we read | A warning in the log |
 | The rules page was never readable | No link is created | An error that names the address and the HTTP status |
@@ -153,7 +155,8 @@ from our own database, so it works without any account. Alerts are plain rules i
 | The rules page cannot be read | The last try failed | act now |
 | No AI model is answering | The last 5 calls failed | act now |
 | Guests get template questions | Models are set up, and no question came from one | act now |
-| AI calls failed | 5 of the last 20 | look today |
+| A provider refuses the key, or our calls | Its last answer was HTTP 4xx, and not a rate limit | look today |
+| AI calls failed | 5 of the last 20, for another reason | look today |
 | No second opinion | One model wrote and checked the same quiz | look today |
 | The checks reject many questions | Less than 60% pass at the first try, over at least 12 | look today |
 | The last quiz was slow | More than 75% of the time limit | look today |

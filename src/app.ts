@@ -158,7 +158,7 @@ export async function buildApp(options: {
     openapi: {
       info: {
         title: 'House rules quiz agent',
-        version: '1.4.1',
+        version: '1.4.2',
         description: 'Turns the house rules of a building into a scored quiz for guests.',
       },
       components: {

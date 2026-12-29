@@ -44,7 +44,7 @@ const Environment = z.object({
   // When one company is down, two models of different makes are still left.
   LLM_CHAIN: commaList.default([
     'groq:openai/gpt-oss-120b',
-    'cohere:command-a-plus-05-2026',
+    'cohere:command-a-03-2025',
     'groq:openai/gpt-oss-20b',
     'openrouter:openrouter/free',
   ]),

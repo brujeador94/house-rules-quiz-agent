@@ -25,6 +25,8 @@ export interface ModelReply {
   servedBy: string | null;
   inputTokens: number | null;
   outputTokens: number | null;
+  /** Why the provider refused the stricter forms of the request, if it did. */
+  refused: string[];
 }
 
 export type FailureKind = 'timeout' | 'rate_limited' | 'http_error' | 'network_error' | 'invalid_output';
@@ -45,44 +47,79 @@ export class ModelCallError extends Error {
 }
 
 export async function callModel(target: ModelRef, request: ModelRequest, signal: AbortSignal): Promise<ModelReply> {
-  let status: number;
-  let body: string;
+  const [first, ...plainer] = requestForms(target, request);
+  let { status, body } = await post(target, first, signal);
+  const reason = (): string => `HTTP ${status}: ${reasonIn(body, target.apiKey)}`;
+  const refused: string[] = [];
+  for (const form of plainer) {
+    // Only these two mean that the provider does not like how we ask.
+    if (status !== 400 && status !== 422) break;
+    refused.push(reason());
+    ({ status, body } = await post(target, form, signal));
+  }
+  if (status !== 200) throw new ModelCallError(status === 429 ? 'rate_limited' : 'http_error', reason(), status);
+  return { ...readReply(body), refused };
+}
+
+async function post(target: ModelRef, question: Record<string, unknown>, signal: AbortSignal): Promise<{ status: number; body: string }> {
   try {
     const response = await fetch(`${target.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { authorization: `Bearer ${target.apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify(requestBody(target, request)),
+      body: JSON.stringify(question),
       signal,
     });
-    status = response.status;
-    body = await response.text();
+    return { status: response.status, body: await response.text() };
   } catch (error) {
     if (signal.aborted) throw new ModelCallError('timeout', 'No answer in time');
     throw new ModelCallError('network_error', error instanceof Error ? error.message : 'Network error');
   }
+}
 
-  if (status !== 200) {
-    throw new ModelCallError(status === 429 ? 'rate_limited' : 'http_error', `HTTP ${status}: ${body.slice(0, 300)}`, status);
+/** The sentence that says why. Some providers repeat the end of a wrong key in it, and that has no place in a log. */
+function reasonIn(body: string, apiKey: string): string {
+  let reason = body;
+  try {
+    const { error, message } = JSON.parse(body) as { error?: string | { message?: string }; message?: string };
+    reason = (typeof error === 'string' ? error : error?.message) ?? message ?? body;
+  } catch {
+    // Not JSON, for example the error page of a proxy. Then we keep the text as it is.
   }
-  return readReply(body);
+  const withoutKey = apiKey.length < 16 ? reason : reason.replaceAll(apiKey, '[key]');
+  return withoutKey.replace(/\S*\*{3,}\S*/g, '[key]').slice(0, 300);
+}
+
+type Forms = [Record<string, unknown>, ...Array<Record<string, unknown>>];
+
+/** The request, and for Cohere also plainer ones to fall back to. */
+function requestForms(target: ModelRef, request: ModelRequest): Forms {
+  return target.provider === 'cohere' ? cohereForms(target, request) : [requestBody(target, request)];
+}
+
+/**
+ * The guide of Cohere, its API reference and its server describe the schema in three different ways. So
+ * we start with the form that its server knows, and go to plain JSON when it refuses. The schema also
+ * stands in the text, and we check the form of every reply ourselves anyway.
+ */
+function cohereForms(target: ModelRef, request: ModelRequest): Forms {
+  const common = {
+    model: target.model,
+    temperature: 0.3,
+    // It has its own names for the system message and for the token limit.
+    messages: [
+      { role: 'developer', content: `${request.system}\n\nReply with one JSON object that fits this JSON Schema:\n${JSON.stringify(request.jsonSchema)}` },
+      { role: 'user', content: request.user },
+    ],
+    // Room for its newer models, which think first and count that too. The default one answers directly.
+    max_tokens: request.maxOutputTokens * 2,
+  };
+  return [
+    { ...common, response_format: { type: 'json_schema', json_schema: { name: request.schemaName, schema: request.jsonSchema } } },
+    { ...common, response_format: { type: 'json_object' } },
+  ];
 }
 
 function requestBody(target: ModelRef, request: ModelRequest): Record<string, unknown> {
-  if (target.provider === 'cohere') {
-    return {
-      model: target.model,
-      temperature: 0.3,
-      // Cohere has its own names for three things: the system message, the schema and the token limit.
-      messages: [
-        { role: 'developer', content: request.system },
-        { role: 'user', content: request.user },
-      ],
-      response_format: { type: 'json_object', schema: request.jsonSchema },
-      max_tokens: request.maxOutputTokens,
-      // The newer models think before they answer unless we say no. A guest who waits has no time for that.
-      ...(/^command-a-(plus|reasoning)/.test(target.model) ? { reasoning_effort: 'none' } : {}),
-    };
-  }
   const common = {
     model: target.model,
     messages: [
@@ -113,18 +150,19 @@ function requestBody(target: ModelRef, request: ModelRequest): Record<string, un
   };
 }
 
-function readReply(body: string): ModelReply {
+function readReply(body: string): Omit<ModelReply, 'refused'> {
   const envelope = parseJson(body) as {
     model?: string;
-    choices?: Array<{ message?: { content?: unknown } }>;
+    choices?: Array<{ message?: { content?: unknown }; finish_reason?: string }>;
     usage?: { prompt_tokens?: number; completion_tokens?: number };
   } | null;
   const content = envelope?.choices?.[0]?.message?.content;
   if (typeof content !== 'string' || content.trim() === '') {
     throw new ModelCallError('invalid_output', 'The model returned an empty reply', 200);
   }
+  const isCut = envelope?.choices?.[0]?.finish_reason === 'length';
   return {
-    json: parseJson(unwrap(plainText(content))),
+    json: parseJson(unwrap(plainText(content)), isCut ? 'The reply was cut off at the token limit' : undefined),
     servedBy: envelope?.model ?? null,
     inputTokens: envelope?.usage?.prompt_tokens ?? null,
     outputTokens: envelope?.usage?.completion_tokens ?? null,
@@ -143,10 +181,10 @@ function unwrap(content: string): string {
   return start >= 0 && end > start ? content.slice(start, end + 1) : content;
 }
 
-function parseJson(text: string): unknown {
+function parseJson(text: string, problem = 'The reply is not valid JSON'): unknown {
   try {
     return JSON.parse(text);
   } catch {
-    throw new ModelCallError('invalid_output', 'The reply is not valid JSON', 200, text);
+    throw new ModelCallError('invalid_output', problem, 200, text);
   }
 }

@@ -12,11 +12,12 @@ import { parseRules } from '../src/rules/parse-rules.ts';
  * change a prompt and after, and compare.
  *
  *   npm run eval                       four quizzes: both buildings, by risk and by section. About 4 minutes
+ *   npm run eval -- --one              only one quiz, in a few seconds
  *   npm run eval -- --show             also prints the questions, to judge the wording yourself
  *   npm run eval -- --pause 0          no wait between quizzes, for a paid plan
  */
 const { values } = parseArgs({
-  options: { show: { type: 'boolean', default: false }, pause: { type: 'string', default: '60' } },
+  options: { show: { type: 'boolean', default: false }, one: { type: 'boolean', default: false }, pause: { type: 'string', default: '60' } },
 });
 const config = loadConfig({ STAFF_API_KEY: 'not-used-by-the-evaluation', ...process.env });
 if (config.models.length === 0) {
@@ -32,10 +33,10 @@ let asked = 0;
 let rightAtOnce = 0;
 let fromModel = 0;
 
-for (const building of ['harbor-lofts', 'pine-court']) {
+for (const building of values.one ? ['harbor-lofts'] : ['harbor-lofts', 'pine-court']) {
   const house = parseRules(readFileSync(new URL(`../house-rules/house-rules-${building}.md`, import.meta.url), 'utf8'));
   // Without guests there are no past mistakes to choose from, so that strategy is left out.
-  for (const strategy of ['by_risk', 'by_section'] as const) {
+  for (const strategy of values.one ? (['by_risk'] as const) : (['by_risk', 'by_section'] as const)) {
     // The free plan of Groq allows 8,000 tokens per minute and model. One quiz needs about half.
     if (results.length > 0) await sleep(Number(values.pause) * 1000);
     const { questions, origin, report } = await generateQuiz(
@@ -91,3 +92,8 @@ console.table(
     'tokens out': list.reduce((sum, call) => sum + (call.outputTokens ?? 0), 0),
   })),
 );
+const failures = Object.groupBy(calls.filter((call) => call.error), (call) => `${call.provider}:${call.model}: ${call.error}`);
+if (Object.keys(failures).length > 0) {
+  console.log('\nWhy calls failed:');
+  for (const [reason, list = []] of Object.entries(failures)) console.log(`  ${list.length} x ${reason}`);
+}

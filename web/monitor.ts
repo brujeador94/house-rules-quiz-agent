@@ -30,6 +30,7 @@ const FAILURE: Record<string, string> = {
   timeout: 'too slow',
   rate_limited: 'over the limit',
   http_error: 'error of the provider',
+  refused: 'refused',
   network_error: 'not reachable',
   invalid_output: 'broken reply',
 };

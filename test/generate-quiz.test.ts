@@ -60,13 +60,13 @@ describe('the agent', () => {
     const [url, key] = [models[0]?.baseUrl ?? '', 'test-key'];
     fake.models = [
       { provider: 'groq', model: 'openai/gpt-oss-120b', baseUrl: url, apiKey: key },
-      { provider: 'cohere', model: 'command-a-plus-05-2026', baseUrl: url, apiKey: key },
+      { provider: 'cohere', model: 'command-a-03-2025', baseUrl: url, apiKey: key },
     ];
     const { origin, report } = await run().finally(() => (fake.models = models));
     assert.equal(origin, 'model');
-    assert.deepEqual([report.writers, report.checkers], [['groq:openai/gpt-oss-120b'], ['cohere:command-a-plus-05-2026']]);
+    assert.deepEqual([report.writers, report.checkers], [['groq:openai/gpt-oss-120b'], ['cohere:command-a-03-2025']]);
     assert.equal(report.independentCheck, true);
-    assert.deepEqual(fake.requests.map(({ body }) => (body['response_format'] as { type: string }).type), ['json_schema', 'json_object']);
+    assert.deepEqual(fake.requests.map(({ body }) => 'max_tokens' in body), [false, true], 'only Cohere calls the token limit that way');
   });
 
   it('never shows the answer key to the checker', async () => {

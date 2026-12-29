@@ -43,7 +43,8 @@ export interface CallFigures {
 export function listCallFigures(db: Database, since: Date): CallFigures[] {
   return db
     .prepare(
-      `SELECT provider, model, outcome, latency_ms AS latencyMs,
+      `SELECT provider, model, CASE WHEN outcome = 'http_error' AND http_status < 500 THEN 'refused' ELSE outcome END AS outcome,
+              latency_ms AS latencyMs,
               coalesce(input_tokens, 0) AS inputTokens, coalesce(output_tokens, 0) AS outputTokens
        FROM llm_calls WHERE created_at >= ? ORDER BY id DESC`,
     )

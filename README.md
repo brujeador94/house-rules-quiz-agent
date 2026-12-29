@@ -42,8 +42,9 @@ is enough to start. Without any key the app still works: the questions come from
 |---|---|
 | `npm run start:local` | The same app, with the rules pages served from this folder. No internet needed |
 | `npm test` | 250 tests. No key and no internet needed |
+| `npm run models` | Asks every AI model one small question. Shows in seconds which ones work, and why another one does not |
 | `npm run gold` | Sends 74 questions with a known verdict through the checks, and counts what the checks get right |
-| `npm run eval` | Writes four quizzes with the real models and prints how many questions pass, and why others fail. Add `-- --show` to read them |
+| `npm run eval` | Writes four quizzes with the real models and prints how many questions pass, and why others fail. Add `-- --show` to read them, or `-- --one` for one quiz only |
 | `docker build -t quiz .` and `docker run -p 3000:3000 --env-file .env quiz` | The same in a container |
 
 **Put it online for free:** at Render choose New, then Blueprint, and connect this repository. It asks for the keys
@@ -75,7 +76,7 @@ It is a fixed workflow, run by [Mastra](https://mastra.ai). The steps never chan
 5. **Fill** (code): a template question for every slot that is still empty.
 6. **Freeze** (code): order, weights and answer key are stored and never change.
 
-Groq `gpt-oss-120b` writes and Cohere `command-a-plus` checks, so the second opinion comes from another company. When
+Groq `gpt-oss-120b` writes and Cohere `command-a` checks, so the second opinion comes from another company. When
 one of them is slow, down or over its limit, Groq `gpt-oss-20b` and then the free router of OpenRouter take over. Each
 call has 15 seconds and one quiz has 40 seconds in total.
 
@@ -144,15 +145,15 @@ them bad, and 24 questions a guest could ask. No prompt changed after the first 
 
 The 4 bad ones that got through: two had a second right answer, and two asked about something the page leaves open.
 
-**What does a real quiz look like?** In the last run the model wrote all 12 questions for both buildings, after 3 rejected
-ones. Claude read them one by one: 10 are fine, one is confusing, and one is wrong. It asks what a guest does about a noisy
-neighbor, and the rule is about what residents do about noisy guests. So a person should read a new quiz before guests
-get it. That step is the first one in NOT BUILT.
+**What does a real quiz look like?** In two live runs, at the end of the AI LOG, Groq wrote all 48 questions of eight
+quizzes. Claude read them one by one: 45 are fine, three are confusing and none is wrong. A small model on a local machine
+did worse: of 12 questions 10 were fine, one was confusing and one was wrong. So a person should read a new quiz before
+guests get it. That step is the first one in NOT BUILT.
 
 **What these numbers do not say:**
 
-- The model was `gpt-oss-20b` on a slow local machine. It checked its own questions, so there was no second opinion. The
-  run with Groq and Cohere is still open, see the end of the AI LOG.
+- The gold set ran with `gpt-oss-20b` on a slow local machine, which wrote and checked. With Groq and Cohere it has not
+  run yet.
 - The verdicts are a draft by Claude until a person confirms them with `npm run gold:label`.
 - Step 1 is weaker on new pages. On Quay House, a page it had never seen, 4 of its 8 rules were costly ones.
 
@@ -220,7 +221,7 @@ Groq, so now one company writes the questions and another one checks them. When 
 not tell what to do on them. So they were built again: a start page with the steps, one menu by team, and on every page a
 sentence that says what it is for.
 
-What was wrong on the way. Claude found these while testing its own work:
+What was wrong on the way. Claude found most of it while testing its own work:
 
 | Problem | Found by |
 |---|---|
@@ -230,6 +231,9 @@ What was wrong on the way. Claude found these while testing its own work:
 | A "wrong" answer was right too, and the checker missed it. Two new versions of the checker did not change that with a small model, so it is a case in the gold set now | Reading the questions of the fifth run |
 | The checker made up a reason: "R34 says stay low, under the smoke", and rule 34 is about the elevator. Code now asks that a right answer shares a word or number with its rule. That alone stops 17 of 37 bad questions | Reading its verdicts on the gold set |
 | Links into Langfuse led to "Trace not found", although every test passed | Following one into a real Langfuse server |
+| Cohere refused 5 of 5 calls: its guide shows a field that its server does not know. The backup did its work and every quiz was complete, but neither the dashboard nor the evaluation said why. Now the app asks in the form that the server takes, with a plainer one behind it, and both name the reason of a failure | My first live run |
+| The first repair took the refused field out of the request, and the next models got that damaged request too. The request is never changed now, and a test checks that | Asking every model one question, with `npm run models` |
+| The newest model of Cohere thinks before it answers. 4 of 5 checks came too late or were cut, and a quiz took three times as long. A model that answers at once checks now | My second live run |
 | Wrong Langfuse keys crashed the app when it stopped | A test with wrong keys |
 | Moved to Mastra one to one, the old code would have put the key of a model into the data that goes from step to step. Keys stay out of it, and a test checks that | Reading how Mastra stores a run |
 | Mastra kept every finished run in memory: 26 MB per 1,000 quizzes and questions, with the question of a guest as it was typed. Nothing is kept now | Running both workflows 3,000 times |
@@ -243,21 +247,37 @@ What was wrong on the way. Claude found these while testing its own work:
 | 3 of 18 bugs put into the code on purpose were not caught by the tests. With more tests, and 28 more bugs for the new parts, all 46 are | Breaking the code to test the tests |
 
 Facts checked on the web and not taken from memory: Groq switched off the Llama 3 models that many examples still use,
-and its free plan allows 8,000 tokens per minute. Cohere wants the JSON schema in another place than Groq, and its newer
-models think first unless told not to, which would use up most of the 15 seconds. The free models of OpenRouter change
-often. The prompts, the model names and the fallback follow from that.
+and its free plan allows 8,000 tokens per minute. The free models of OpenRouter change often. The prompts, the model names
+and the fallback follow from that. For Cohere the web was not enough: its guide, its API reference and its server describe
+the JSON schema in three different ways, and only a live call showed which one works.
 
 **My decisions.** No model calculates anything: the score is code with tests. The front desk sees every right and wrong
 answer of a guest, because it talks about them at check-in. Everything runs on free plans. No company name, no real guest
 and no key is in this repository, and nobody may reuse the code without asking me.
 
-**Live run with Groq and Cohere**
+**Live runs with Groq and Cohere**, on 29 December 2026 with `npm run eval -- --show`, four quizzes each:
 
-> **TODO (Luis):** the output of `npm run eval`, with the date.
+| | First run | Second run |
+|---|---|---|
+| Questions written by the model | 24 of 24 | 24 of 24 |
+| Right at the first try | 22 (92%) | 23 (96%) |
+| Seconds for one quiz | 4 to 6 | 11 to 20 |
+| Checks by Cohere that worked | 0 of 5: our request had the wrong form | 1 of 5: its model thinks too long |
+| Read one by one by Claude | 23 fine, 1 confusing | 22 fine, 2 confusing |
+
+- Groq `gpt-oss-120b` wrote every question. When Cohere did not answer, Groq `gpt-oss-20b` checked instead. No question
+  came from a template and no quiz took longer than its limit. This is what the fallback is for.
+- Three questions were refused, and all three passed at the second try. In two, the right answer was much longer than the
+  wrong ones, so a guest could guess it. In one, the checker chose another answer than the writer.
+- The confusing ones: "Parking is free after 8:00 PM" counts as wrong, and on the street it is true. "You hear loud music at
+  10 PM and want to address it" makes a rule for residents a rule for guests. "Be with an adult" is said to the parent.
+- `command-a-plus`, the newest model of Cohere, thinks before it answers and cannot be told to stop. So the chain has
+  `command-a` now, which answers at once. `npm run eval -- --one` shows in seconds who writes and who checks.
 
 ## TIME SPENT
 
-> **TODO (Luis):** your real hours, for example: brief and decisions, building with AI, reading and changing the code, live run and submission.
+About 3 hours 50 minutes of my own time: the brief, the decisions, the tests with real keys, and publishing. The time in
+which the AI wrote and tested on its own is not in this number.
 
 ## LICENSE
 

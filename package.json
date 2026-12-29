@@ -1,6 +1,6 @@
 {
   "name": "house-rules-quiz-agent",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": true,
   "description": "Turns a building's house rules (Markdown at a URL) into a scored pre-arrival quiz for guests.",
   "author": "Luis Tello",
@@ -17,6 +17,7 @@
     "start:demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/start-demo.ts",
     "dev": "npm run build && node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch src/server.ts",
     "demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/demo.ts",
+    "models": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/models.ts",
     "eval": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/eval.ts",
     "gold": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/gold.ts",
     "gold:label": "node --disable-warning=ExperimentalWarning scripts/gold-label.ts",
