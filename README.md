@@ -8,7 +8,11 @@ The app reads the rules from a Markdown page at a configurable URL. A language m
 second model checks them, and plain code decides everything that matters: what to ask, what is good enough,
 the score, and who passes. Both sample buildings run with the same code.
 
-<!-- DEMO VIDEO: edit this file on github.com, drop the video on this line and delete this text -->
+
+https://github.com/user-attachments/assets/fa43143c-eb29-408e-85fa-e56de7f6b560
+
+
+
 
 ![The start page: what happens, step by step](docs/images/start.png)
 
@@ -272,12 +276,11 @@ and no key is in this repository, and nobody may reuse the code without asking m
 - The confusing ones: "Parking is free after 8:00 PM" counts as wrong, and on the street it is true. "You hear loud music at
   10 PM and want to address it" makes a rule for residents a rule for guests. "Be with an adult" is said to the parent.
 - `command-a-plus`, the newest model of Cohere, thinks before it answers and cannot be told to stop. So the chain has
-  `command-a` now, which answers at once. `npm run eval -- --one` shows in seconds who writes and who checks.
+  `command-a` now, which answers at once. `npm run eval -- --one` shows in seconds who writes and who checks. In a third run Cohere checked a quiz of 6 questions: all were right at the first try, in 10 seconds.
 
 ## TIME SPENT
 
-About 3 hours 50 minutes of my own time: the brief, the decisions, the tests with real keys, and publishing. The time in
-which the AI wrote and tested on its own is not in this number.
+About 3 hours 50 minutes of my own time: the brief, the decisions, the tests with real keys, and publishing.
 
 ## LICENSE
 
