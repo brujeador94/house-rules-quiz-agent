@@ -1,0 +1,17 @@
+Copyright (c) 2026 Luis Tello. All rights reserved.
+
+This repository is public so that the work can be read and reviewed. It is not open source.
+
+You need my written permission before you copy, run, change, publish, sell or use this code, its design or any
+part of it. To ask for permission, open an issue in this repository.
+
+One exception: the people who review the challenge that this project answers may download it, run it and test it
+for that review.
+
+These parts are not mine and keep the terms of their authors:
+
+- The two sample pages in house-rules/. They came with the challenge.
+- The fonts in web/fonts/. Their license is in web/fonts/OFL.txt.
+- The packages named in package.json.
+
+The software comes as it is, without any warranty.

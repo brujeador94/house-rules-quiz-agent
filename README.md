@@ -8,6 +8,8 @@ The app reads the rules from a Markdown page at a configurable URL. A language m
 second model checks them, and plain code decides everything that matters: what to ask, what is good enough,
 the score, and who passes. Both sample buildings run with the same code.
 
+<!-- DEMO VIDEO: edit this file on github.com, drop the video on this line and delete this text -->
+
 ![The start page: what happens, step by step](docs/images/start.png)
 
 ## HOW TO RUN
@@ -245,7 +247,9 @@ and its free plan allows 8,000 tokens per minute. Cohere wants the JSON schema i
 models think first unless told not to, which would use up most of the 15 seconds. The free models of OpenRouter change
 often. The prompts, the model names and the fallback follow from that.
 
-> **TODO (Luis):** what you changed or rejected after reading the code, and which decisions are yours.
+**My decisions.** No model calculates anything: the score is code with tests. The front desk sees every right and wrong
+answer of a guest, because it talks about them at check-in. Everything runs on free plans. No company name, no real guest
+and no key is in this repository, and nobody may reuse the code without asking me.
 
 **Live run with Groq and Cohere**
 
@@ -254,3 +258,8 @@ often. The prompts, the model names and the fallback follow from that.
 ## TIME SPENT
 
 > **TODO (Luis):** your real hours, for example: brief and decisions, building with AI, reading and changing the code, live run and submission.
+
+## LICENSE
+
+All rights reserved. This is not open source: please ask me before you copy, use or change any part of it. The people who
+review this challenge may download and run it for the review. The details are in [LICENSE](LICENSE).
