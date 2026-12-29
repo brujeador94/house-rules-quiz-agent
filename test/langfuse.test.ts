@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import type { MonitoringReply, StaffQuiz } from '../src/http/contracts.ts';
 import { startTestApp } from './helpers/app.ts';
-import { startFakeModels } from './helpers/fake-models.ts';
+import { changeSlot, startFakeModels } from './helpers/fake-models.ts';
 import { listen, stop } from './helpers/house-rules.ts';
 
 interface Span {
@@ -79,7 +79,31 @@ describe('Langfuse', () => {
     assert.deepEqual([...receiver.keys], [`Basic ${Buffer.from('pk-test:sk-test').toString('base64')}`]);
   });
 
-  for (const [name, baseUrl] of [['refuses the keys', null], ['is not reachable', 'http://127.0.0.1:9']] as const) {
+  it('says at the step why a question was refused', async (t) => {
+    const receiver = await startReceiver();
+    const fake = await startFakeModels();
+    const test = await startTestApp({ models: fake.models, langfuse: receiver.settings });
+    t.after(async () => {
+      await test.close().catch(() => undefined);
+      await fake.close();
+      await receiver.close();
+    });
+    let first = true;
+    fake.behave((request, good) => {
+      if (request.task !== 'write' || !first) return undefined;
+      first = false;
+      return { content: changeSlot(good(), 1, { question: 'What does it cost?', correct_answer_1: 'It costs $999 in total' }) };
+    });
+    await test.quizOf();
+    await test.close();
+    const inspect = receiver.spans.find((span) => span.name === '3 inspect');
+    assert.match(valueOf(inspect, 'langfuse.observation.status_message'), /^1 rejected\. "What does it cost\?" .*\$999/);
+  });
+
+  for (const [name, baseUrl, reason] of [
+    ['refuses the keys', null, /refused the keys with HTTP 401/],
+    ['is not reachable', 'http://127.0.0.1:9', /cannot be reached/],
+  ] as const) {
     it(`cannot stop a quiz when it ${name}`, async (t) => {
       const receiver = await startReceiver(401);
       const test = await startTestApp({ langfuse: { ...receiver.settings, ...(baseUrl ? { baseUrl } : {}) } });
@@ -88,6 +112,8 @@ describe('Langfuse', () => {
         await receiver.close();
       });
       assert.equal((await test.quizOf()).questions.length, 6);
+      const { alerts } = (await test.staff<MonitoringReply>('GET', '/monitoring')).body;
+      assert.match(alerts.find(({ title }) => title === 'Langfuse gets no traces')?.advice ?? 'no alert', reason);
       const startedAt = performance.now();
       await test.close();
       assert.ok(performance.now() - startedAt < 5_000, 'closing does not wait forever');

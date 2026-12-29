@@ -12,7 +12,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const RUNS_TO_SHOW = 12;
 const QUIZZES_FOR_FIRST_TRY = 10;
 
-/** Everything the monitoring page shows, for the last days. Alerts always look at right now. */
+/** Everything the dashboard shows, for the last days. Alerts always look at right now. */
 export function readMonitoring(
   deps: {
     db: Database;
@@ -21,6 +21,7 @@ export function readMonitoring(
     hasModels: boolean;
     timeLimitMs: number;
     tracesUrl: () => string | null;
+    langfuseProblem: () => string | null;
     gold: GoldResult | null;
     now: () => Date;
   },
@@ -52,6 +53,7 @@ export function readMonitoring(
       pagesDown: rules.problems().map(({ buildingId, reason, readAt }) => ({ building: nameOf(buildingId), reason, readAt })),
       lastCalls: listCalls(db, 20),
       firstTry: firstTry(listQuizRuns(db, new Date(0)).slice(0, QUIZZES_FOR_FIRST_TRY)),
+      langfuseProblem: deps.langfuseProblem(),
     }),
     questions: {
       fromModel: sum(runs, (run) => run.report.acceptedFromModel),

@@ -3,7 +3,7 @@ import type { ModelRef } from '../../src/llm/client.ts';
 import { listen, stop } from './house-rules.ts';
 
 /**
- * A server that speaks the chat-completions format of Groq and OpenRouter, so the tests cover the
+ * A server that speaks the chat-completions format of Groq, Cohere and OpenRouter, so the tests cover the
  * real HTTP client. By default it plays a good writer and a good checker. A test can replace any
  * reply with a bad one.
  */
@@ -13,7 +13,7 @@ export type SlotReplies = Record<string, Record<string, unknown>>;
 
 export interface FakeRequest {
   model: string;
-  /** What the call is for, read from the schema name like a provider would see it. */
+  /** What the call is for, read from the shape of the reply that it asks for. */
   task: 'write' | 'check' | 'answer';
   system: string;
   user: string;
@@ -40,7 +40,7 @@ export async function startFakeModels(names: string[] = ['model-a', 'model-b']):
     for await (const chunk of request) chunks.push(chunk as Buffer);
     const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     const [system, user] = body.messages.map((message: { content: string }) => message.content);
-    const task = TASKS[body.response_format.json_schema.name as string] ?? 'check';
+    const task = taskOf(body.response_format);
     const call: FakeRequest = { model: body.model, task, system, user, body };
     requests.push(call);
 
@@ -76,7 +76,14 @@ export async function startFakeModels(names: string[] = ['model-a', 'model-b']):
   };
 }
 
-const TASKS: Record<string, FakeRequest['task']> = { quiz_questions: 'write', quiz_answers: 'check', rule_answer: 'answer' };
+type Schema = { properties: Record<string, Schema> };
+
+/** Cohere gets the schema in another place than the others, and without a name. */
+function taskOf(format: { schema?: Schema; json_schema?: { schema: Schema } }): FakeRequest['task'] {
+  const fields = (format.json_schema?.schema ?? format.schema)?.properties ?? {};
+  if ('answer' in fields) return 'answer';
+  return Object.values(fields).some((slot) => 'question' in slot.properties) ? 'write' : 'check';
+}
 
 /** Answers every question about the rules with the first rule of the page. */
 function firstRule(user: string): string {

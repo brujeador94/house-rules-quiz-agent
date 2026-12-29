@@ -9,7 +9,7 @@ export interface AnsweredQuestion {
 export interface GuestHistory {
   /** Rules the guest has answered fully right at least once. Never asked again. */
   known: Set<string>;
-  /** Rules the guest was asked about and never got fully right. The front desk goes over these. */
+  /** Rules the guest was asked about and never got fully right, costliest first. The front desk goes over these. */
   toGoOver: Array<{ key: string; section: string; rule: string }>;
 }
 
@@ -20,7 +20,8 @@ export function summariseHistory(answers: readonly AnsweredQuestion[]): GuestHis
     if (score === POINTS_PER_QUESTION) question.rules.forEach((rule) => known.add(rule.key));
   }
   const toGoOver = new Map<string, GuestHistory['toGoOver'][number]>();
-  for (const { question } of answers) {
+  // The weight of a question grows with what the mistake costs.
+  for (const { question } of [...answers].sort((a, b) => b.question.weight - a.question.weight)) {
     for (const { key, text } of question.rules) {
       if (!known.has(key)) toGoOver.set(key, { key, section: question.section, rule: text });
     }

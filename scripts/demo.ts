@@ -64,4 +64,4 @@ for (const building of await call<BuildingReply[]>(staffApiKey, 'GET', '/v1/staf
   }
   console.log(`${building.name ?? building.id}: ${GUESTS_PER_BUILDING} made-up guests, ${passed} passed`);
 }
-console.log(`\nSee the result at ${publicUrl}/desk and ${publicUrl}/monitor`);
+console.log(`\nOpen ${publicUrl} and go through the menu: arrivals, most missed rules, agent dashboard.`);

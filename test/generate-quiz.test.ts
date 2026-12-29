@@ -55,6 +55,20 @@ describe('the agent', () => {
     });
   }
 
+  it('writes with Groq and checks with Cohere, each in its own dialect', async () => {
+    const models = fake.models;
+    const [url, key] = [models[0]?.baseUrl ?? '', 'test-key'];
+    fake.models = [
+      { provider: 'groq', model: 'openai/gpt-oss-120b', baseUrl: url, apiKey: key },
+      { provider: 'cohere', model: 'command-a-plus-05-2026', baseUrl: url, apiKey: key },
+    ];
+    const { origin, report } = await run().finally(() => (fake.models = models));
+    assert.equal(origin, 'model');
+    assert.deepEqual([report.writers, report.checkers], [['groq:openai/gpt-oss-120b'], ['cohere:command-a-plus-05-2026']]);
+    assert.equal(report.independentCheck, true);
+    assert.deepEqual(fake.requests.map(({ body }) => (body['response_format'] as { type: string }).type), ['json_schema', 'json_object']);
+  });
+
   it('never shows the answer key to the checker', async () => {
     await run();
     const check = fake.requests.find((request) => request.task === 'check');

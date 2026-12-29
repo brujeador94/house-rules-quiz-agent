@@ -1,6 +1,6 @@
 /**
- * One call to one model. Groq and OpenRouter share the same chat-completions format, so one small
- * client serves both, and the timeout and the errors are ours to control.
+ * One call to one model. All providers share the chat-completions format of OpenAI, with small
+ * differences. So one small client serves them, and the timeout and the errors are ours to control.
  */
 
 export interface ModelRef {
@@ -68,6 +68,21 @@ export async function callModel(target: ModelRef, request: ModelRequest, signal:
 }
 
 function requestBody(target: ModelRef, request: ModelRequest): Record<string, unknown> {
+  if (target.provider === 'cohere') {
+    return {
+      model: target.model,
+      temperature: 0.3,
+      // Cohere has its own names for three things: the system message, the schema and the token limit.
+      messages: [
+        { role: 'developer', content: request.system },
+        { role: 'user', content: request.user },
+      ],
+      response_format: { type: 'json_object', schema: request.jsonSchema },
+      max_tokens: request.maxOutputTokens,
+      // The newer models think before they answer unless we say no. A guest who waits has no time for that.
+      ...(/^command-a-(plus|reasoning)/.test(target.model) ? { reasoning_effort: 'none' } : {}),
+    };
+  }
   const common = {
     model: target.model,
     messages: [

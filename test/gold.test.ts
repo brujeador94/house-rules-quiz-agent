@@ -44,7 +44,7 @@ describe('the gold set', () => {
     assert.deepEqual(picked, [['Harbor Lofts', 8, 8], ['Pine Court', 7, 8], ['Linden Yard', 6, 8], ['Quay House', 4, 8]]);
   });
 
-  it('the saved result can be read by the monitoring page', () => {
+  it('the saved result can be read by the dashboard', () => {
     assert.ok(readGoldResult() !== undefined);
     assert.equal(readGoldResult(new URL('file:///no/such/file.json')), null);
   });

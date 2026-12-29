@@ -20,7 +20,7 @@ const { values } = parseArgs({
 });
 const config = loadConfig({ STAFF_API_KEY: 'not-used-by-the-evaluation', ...process.env });
 if (config.models.length === 0) {
-  console.error('Put GROQ_API_KEY or OPENROUTER_API_KEY in .env first.');
+  console.error('Put GROQ_API_KEY and COHERE_API_KEY in .env first.');
   process.exit(1);
 }
 

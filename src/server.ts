@@ -22,7 +22,7 @@ try {
   if (config.models.length === 0) {
     app.log.warn('no model key at all: questions come from templates only');
   }
-  app.log.info(`front desk: ${config.publicUrl}/desk   API docs: ${config.publicUrl}/docs`);
+  app.log.info(`open ${config.publicUrl} in the browser   API docs: ${config.publicUrl}/docs`);
 } catch (error) {
   if (error instanceof ConfigError) console.error(error.message);
   else if ((error as NodeJS.ErrnoException).code === 'EADDRINUSE') console.error('The port is in use. Set another PORT in .env.');

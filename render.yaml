@@ -1,6 +1,5 @@
-# A free public demo on Render: New, Blueprint, choose this repository. Render asks for the Groq key and
-# keeps it. The front desk key is created for you: Dashboard, Environment, STAFF_API_KEY. The keys of
-# OpenRouter and Langfuse are optional. Add them on the same page, with the names from .env.example.
+# A free public demo on Render: New, Blueprint, choose this repository. Render asks for the keys below that
+# say "sync: false" and keeps them. The front desk key is created for you: Dashboard, Environment, STAFF_API_KEY.
 #
 # The free plan sleeps after 15 minutes without visitors, needs about a minute to wake up, and loses
 # its disk each time. So this is for a demo with made-up guests, not for real ones. For real use, take
@@ -26,3 +25,13 @@ services:
         value: harbor-lofts=https://raw.githubusercontent.com/brujeador94/house-rules-quiz-agent/main/house-rules/house-rules-harbor-lofts.md,pine-court=https://raw.githubusercontent.com/brujeador94/house-rules-quiz-agent/main/house-rules/house-rules-pine-court.md
       - key: GROQ_API_KEY
         sync: false
+      - key: COHERE_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      - key: LANGFUSE_BASE_URL
+        value: https://us.cloud.langfuse.com

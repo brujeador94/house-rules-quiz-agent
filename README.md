@@ -1,14 +1,14 @@
 # House rules quiz agent
 
 Guests get a short quiz about the house rules before they arrive. When they arrive, the front desk sees what each
-guest got right and wrong, and the exact rules to explain. Operations sees which rules most guests get wrong, and
-whether the agent itself is healthy.
+guest got right and wrong, and the exact rules to explain. Operations sees which rules most guests get wrong, and IT
+sees whether the agent works.
 
 The app reads the rules from a Markdown page at a configurable URL. A language model writes the questions, a
 second model checks them, and plain code decides everything that matters: what to ask, what is good enough,
 the score, and who passes. Both sample buildings run with the same code.
 
-![Start, question and result on a phone](docs/images/guest.png)
+![The start page: what happens, step by step](docs/images/start.png)
 
 ## HOW TO RUN
 
@@ -20,26 +20,34 @@ npm run setup      # creates .env with a random staff key, and prints the key
 npm start
 ```
 
-Open http://localhost:3000 and paste the staff key. Then run `npm run demo` in a second terminal: it sends 24
-made-up guests through the API, so every page has data. Or create a quiz link and open it as the guest.
+Open http://localhost:3000. The start page explains the steps and leads to the pages of each team, which ask for the
+staff key once. "Try it as a guest" on the page Arrivals opens the quiz with a test booking. To fill every page with
+data, run `npm run demo` in a second terminal: it sends 24 made-up guests through the API.
 
-To let models write the questions, put a free `GROQ_API_KEY` in `.env` before `npm start`. An
-`OPENROUTER_API_KEY` adds a fallback at a second provider. Without any key the app still works: the questions
-come from templates, and the front desk page says so.
+| Team | Page | What they do there |
+|---|---|---|
+| Front desk | Arrivals | See who arrives today and which rules to explain. Create the quiz link of a booking |
+| Front desk | Ask the rules | Type what a guest asks, and get the answer with the exact rule |
+| Operations | Most missed rules | See which rules guests get wrong, and which text to rewrite |
+| Operations | Quiz questions | Read every question with its right answer, or ask for a new quiz |
+| IT | Agent dashboard | See if the AI works and how good its questions are, and what to do when it does not |
+
+To let models write the questions, put free keys in `.env` before `npm start`. Groq writes the questions
+(`GROQ_API_KEY`), Cohere checks them (`COHERE_API_KEY`), and OpenRouter is the backup (`OPENROUTER_API_KEY`). One key
+is enough to start. Without any key the app still works: the questions come from templates, and the dashboard says so.
 
 | Command | What it does |
 |---|---|
 | `npm run start:local` | The same app, with the rules pages served from this folder. No internet needed |
-| `npm test` | 243 tests. No key and no internet needed |
+| `npm test` | 250 tests. No key and no internet needed |
 | `npm run gold` | Sends 74 questions with a known verdict through the checks, and counts what the checks get right |
 | `npm run eval` | Writes four quizzes with the real models and prints how many questions pass, and why others fail. Add `-- --show` to read them |
 | `docker build -t quiz .` and `docker run -p 3000:3000 --env-file .env quiz` | The same in a container |
 
-**Put it online for free:** at Render choose New, then Blueprint, and connect this repository. It asks for the Groq key
-once. [render.yaml](render.yaml) does the rest and fills the demo with made-up guests. Then open `/desk` and paste the
-staff key, which stands on the Environment page of the service as `STAFF_API_KEY`. The free plan sleeps after 15 minutes
-without visitors, needs about a minute to wake up and loses its disk each time, so it is for a demo and not for real
-guests.
+**Put it online for free:** at Render choose New, then Blueprint, and connect this repository. It asks for the keys
+once. [render.yaml](render.yaml) does the rest and fills the demo with made-up guests. The staff key stands on the
+Environment page of the service as `STAFF_API_KEY`. The free plan sleeps after 15 minutes without visitors, needs about
+a minute to wake up and loses its disk each time, so it is for a demo and not for real guests.
 
 **Another building:** add `id=url` to `HOUSE_RULES` in `.env`, or send the URL to
 `PUT /v1/staff/buildings/{id}` while the app runs. No code change.
@@ -65,8 +73,9 @@ It is a fixed workflow, run by [Mastra](https://mastra.ai). The steps never chan
 5. **Fill** (code): a template question for every slot that is still empty.
 6. **Freeze** (code): order, weights and answer key are stored and never change.
 
-The chain is Groq `gpt-oss-120b`, then Groq `gpt-oss-20b`, then the free router of OpenRouter. Each call has 15
-seconds and one quiz has 40 seconds in total.
+Groq `gpt-oss-120b` writes and Cohere `command-a-plus` checks, so the second opinion comes from another company. When
+one of them is slow, down or over its limit, Groq `gpt-oss-20b` and then the free router of OpenRouter take over. Each
+call has 15 seconds and one quiz has 40 seconds in total.
 
 **Ask the rules.** The front desk, and guests after their quiz, can ask a question in their own words. The model
 reads the whole page, and code checks that the answer names real rules and uses only their numbers. The exact rule
@@ -80,30 +89,33 @@ models never see what a guest answered.
 1. The booking system sends the booking reference and the arrival date to the API, and gets a link for the
    message before arrival. Until that is connected, the front desk creates the link by hand.
 2. The guest answers on the phone. Each answer is stored with the time, the options picked and the points.
-3. On the day, the front desk page starts with the guests who arrive today. Who needs a word is on top.
-4. One click shows one guest: how many right, what the guest believed, and the rule to say out loud.
+3. On the day, the page Arrivals starts with the guests who arrive today. Who needs a word is on top.
+4. One click shows one guest: how many right, what the guest believed, and the rules to say out loud, costliest first.
    "Rules explained" notes that it was done.
 5. Everybody gets the keys. The quiz tells the front desk what to talk about. It is not a gate.
 
+![Start, question and result on the phone of a guest](docs/images/guest.png)
+
 ![The list of guests who arrive today](docs/images/arriving-today.png)
 
-![One guest: what to explain, and every answer](docs/images/one-guest.png)
+![One guest: what to explain, and what the guest believed](docs/images/one-guest.png)
 
-![The questions guests miss most](docs/images/most-missed.png)
+![The rules guests miss most, and what to do about them](docs/images/most-missed.png)
 
 *Real screens. The guests in them are made up.*
 
 ## MONITORING
 
-`/monitor` shows alerts first, then the quality of the questions, speed and failures per model, and what the guests
-get out of it. The same data is at `GET /v1/staff/monitoring`. It needs no account anywhere.
+The agent dashboard (`/monitor`) starts with what needs a person now, in words that say what to do. Below that, each part
+answers one question: are the questions good, do the AI models answer, do the guests learn the rules, can I trust the
+checks, and what did the agent do. The same data is at `GET /v1/staff/monitoring`. It needs no account anywhere.
 
-![The monitoring page](docs/images/monitoring.png)
+![The agent dashboard](docs/images/monitoring.png)
 
-*A real screen with a made-up week: a script played the guests and the models. The gold set on it is the real result.*
+*A real screen with a made-up week: a script played the guests and the models.*
 
 With two free Langfuse keys in `.env`, every run is also a trace in Langfuse, with each step, prompt, reply, time and
-token count. Nothing about a guest is sent there.
+token count. The dashboard links to it, and says so when Langfuse refuses the keys. Nothing about a guest is sent there.
 
 ![One run in Langfuse, step by step](docs/images/langfuse.png)
 
@@ -113,8 +125,8 @@ token count. Nothing about a guest is sent there.
 
 Two questions, two kinds of proof.
 
-**Does the code do what it should?** 243 tests, with simulated models: scoring, API, database rules, checks, attacks
-hidden in the rules page, and what happens when a model is slow, down or wrong. 41 bugs were put into the code on
+**Does the code do what it should?** 250 tests, with simulated models: scoring, API, database rules, checks, attacks
+hidden in the rules page, and what happens when a model is slow, down or wrong. 46 bugs were put into the code on
 purpose, one by one, and the tests catch all of them.
 
 **Does a bad question reach a guest?** The [gold set](gold/README.md) has 74 quiz questions with a known verdict, half of
@@ -137,8 +149,8 @@ get it. That step is the first one in NOT BUILT.
 
 **What these numbers do not say:**
 
-- The model was `gpt-oss-20b` on a slow local machine, the second model of the chain. It checked its own questions, so
-  there was no second opinion. The run with Groq is still open, see the end of the AI LOG.
+- The model was `gpt-oss-20b` on a slow local machine. It checked its own questions, so there was no second opinion. The
+  run with Groq and Cohere is still open, see the end of the AI LOG.
 - The verdicts are a draft by Claude until a person confirms them with `npm run gold:label`.
 - Step 1 is weaker on new pages. On Quay House, a page it had never seen, 4 of its 8 rules were costly ones.
 
@@ -178,10 +190,10 @@ More that the brief left open:
 
 ## NOT BUILT
 
-- **Approval before a quiz goes live.** Staff can read every question with its answer key and ask for a new quiz, but the quiz is live at once. The real run above shows why this comes next. Mastra can pause a workflow with `suspend()` and go on with `resume()`. That needs a storage for paused runs, and a button on the front desk page.
+- **Approval before a quiz goes live.** Staff can read every question with its answer key and ask for a new quiz, but the quiz is live at once. The real run above shows why this comes next. Mastra can pause a workflow with `suspend()` and go on with `resume()`. That needs a storage for paused runs, and a button on the page Quiz questions.
 - **The connection to a booking system.** The API takes the reference and the arrival date and returns the link. Something else has to call it and send the link.
 - **Staff accounts.** There is one shared staff key, so we do not know which agent did what.
-- **Alerts that call somebody.** They are on the monitoring page and in the API, and nobody gets a message.
+- **Alerts that call somebody.** They are on the dashboard and in the API, and nobody gets a message.
 - **A better sense for costly rules.** Step 1 finds them with a short list of English words. On a page it had never seen, it picked 4 costly rules in 8. A model could rank the rules, with the list as a fallback.
 - **Postgres and more than one server.** SQLite needs no setup. All SQL is in `src/store`. The rate limit would have to move out of memory too.
 - **Other languages**, both for the page and for the questions.
@@ -189,18 +201,22 @@ More that the brief left open:
 - **Deleting old guest data** after a fixed time.
 - **Automated browser tests.** The API is tested. The pages were only walked through in Chrome.
 
-**What is still a PoC:** the shared staff key, the pass score of 75%, the limit of 4 of 10 guests and the limits of the
-alerts. These numbers are my guess, and data from real guests should replace them. **What I consider production grade:**
-the scoring, the storage, and what happens when a model fails. The checks around the models stop most bad questions and
-not all, as the real run shows, so a person has to approve a quiz before real guests get it.
+**What is still a PoC:** the shared staff key, the free key of Cohere (1,000 calls a month, for tests only), the pass score
+of 75%, the limit of 4 of 10 guests and the limits of the alerts. These numbers are my guess, and data from real guests
+should replace them. **What I consider production grade:** the scoring, the storage, and what happens when a model fails.
+The checks around the models stop most bad questions and not all, as the real run shows, so a person has to approve a
+quiz before real guests get it.
 
 ## AI LOG
 
 I used Claude (Opus 5.6) in the Claude app. It wrote the code, the tests and the first version of this README. I
 gave it the brief, the two rules files and my limits: Node and TypeScript, a REST API, Groq first with a fallback
 model, clear assumptions and guardrails. After the first version I asked for the front desk view per guest, Langfuse,
-a monitoring page, a gold set and "Ask the rules". Claude had left out an agent framework. I asked for Mastra, and it
-moved both workflows there. The tests check the same as before, and all of them passed.
+a dashboard, a gold set and "Ask the rules". Claude had left out an agent framework. I asked for Mastra, and it
+moved both workflows there. The tests check the same as before, and all of them passed. I also wanted Cohere next to
+Groq, so now one company writes the questions and another one checks them. When I used the first pages myself, I could
+not tell what to do on them. So they were built again: a start page with the steps, one menu by team, and on every page a
+sentence that says what it is for.
 
 What was wrong on the way. Claude found these while testing its own work:
 
@@ -222,15 +238,16 @@ What was wrong on the way. Claude found these while testing its own work:
 | Reading the quiz with GET could start a model call | The same review |
 | `docker run --env-file .env` made the container unreachable, because `.env` changed its host address | Thinking the documented command through, then running it |
 | Prices like €1,200 and times like 22:00 broke the templates. Both sample pages hide this | Trying a third page with other habits. It is a test now |
-| 3 of 18 bugs put into the code on purpose were not caught by the tests. With more tests, and 23 more bugs for the new parts, all 41 are | Breaking the code to test the tests |
+| 3 of 18 bugs put into the code on purpose were not caught by the tests. With more tests, and 28 more bugs for the new parts, all 46 are | Breaking the code to test the tests |
 
 Facts checked on the web and not taken from memory: Groq switched off the Llama 3 models that many examples still use,
-its free plan allows 8,000 tokens per minute, and the free models of OpenRouter change often. The
-prompts, the model names and the fallback follow from that.
+and its free plan allows 8,000 tokens per minute. Cohere wants the JSON schema in another place than Groq, and its newer
+models think first unless told not to, which would use up most of the 15 seconds. The free models of OpenRouter change
+often. The prompts, the model names and the fallback follow from that.
 
 > **TODO (Luis):** what you changed or rejected after reading the code, and which decisions are yours.
 
-**Live run with Groq**
+**Live run with Groq and Cohere**
 
 > **TODO (Luis):** the output of `npm run eval`, with the date.
 

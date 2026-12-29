@@ -46,7 +46,7 @@ npm run gold -- --save    # uses your labels and shows where you and the draft d
 npm run gold -- --dev     # only the two sample pages, for trying out a prompt
 ```
 
-Your labels go to `labels.json`. From then on they count, and the monitoring page shows your name.
+Your labels go to `labels.json`. From then on they count, and the dashboard shows your name.
 
 ## Rules for the held-out pages
 

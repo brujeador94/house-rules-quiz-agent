@@ -28,7 +28,7 @@ export function show(...children: Child[]): void {
   const screen = document.getElementById('screen');
   if (!screen) return;
   screen.replaceChildren(...children.filter((child): child is Node | string => child !== null && child !== false));
-  const title = screen.querySelector<HTMLElement>('h1, h2');
+  const title = screen.querySelector<HTMLElement>('h1');
   if (title) {
     title.tabIndex = -1;
     title.focus({ preventScroll: true });
@@ -36,14 +36,16 @@ export function show(...children: Child[]): void {
   window.scrollTo({ top: 0 });
 }
 
-/** The number of a question, as a house-number plate. */
-export function plate(position: number, state: 'done' | 'current' | 'open' = 'done'): HTMLElement {
-  return el('span', { class: `plate is-${state}` }, String(position));
+export type Tone = 'green' | 'amber' | 'red' | 'plain';
+
+/** A short state, always with words, so nobody has to know what a colour means. */
+export function chip(tone: Tone, text: string): HTMLElement {
+  return el('span', { class: `chip is-${tone}` }, text);
 }
 
-/** A house rule with its exact wording, as a sign on the wall. */
-export function sign(rule: string): HTMLElement {
-  return el('p', { class: 'sign' }, rule);
+/** A house rule in the exact words of the page. */
+export function ruleCard(rule: string, section = ''): HTMLElement {
+  return el('div', { class: 'rule' }, el('p', { class: 'eyebrow' }, section ? `House rule: ${section}` : 'House rule'), el('p', { class: 'rule-text' }, rule));
 }
 
 /** One answer goes on the line, two go into a list. */
@@ -54,26 +56,38 @@ export function answerLine(label: string, answers: string[]): HTMLElement {
 }
 
 /** One question about the rules, and the answer with the rules it comes from. */
-export function askBox(ask: (question: string) => Promise<QuestionReply>): HTMLElement {
-  const input = el('input', { required: true, minLength: 3, maxLength: 300, autocomplete: 'off', placeholder: 'Can my brother stay for one night?' });
+export function askBox(options: {
+  ask: (question: string) => Promise<QuestionReply>;
+  examples: string[];
+  /** The front desk needs other words than a guest when the page does not say it. */
+  notOnThePage?: string;
+}): HTMLElement {
+  const { ask, examples, notOnThePage } = options;
+  const input = el('input', { required: true, minLength: 3, maxLength: 300, autocomplete: 'off', placeholder: 'Write a question about the house rules' });
   input.setAttribute('aria-label', 'Your question about the house rules');
-  const button = el('button', { class: 'primary', type: 'submit' }, 'Ask');
+  const button = el('button', { class: 'button', type: 'submit' }, 'Ask');
   const answer = el('div', { class: 'answer', 'aria-live': 'polite' });
-  const form = el('form', { class: 'request' }, input, button);
+  const form = el('form', { class: 'row' }, input, button);
   form.onsubmit = async (event) => {
     event.preventDefault();
     button.disabled = true;
     button.textContent = 'Reading the rules…';
     try {
-      const { text, rules } = await ask(input.value);
-      answer.replaceChildren(el('p', {}, text), ...rules.map((rule) => sign(rule.text)));
+      const { outcome, text, rules } = await ask(input.value);
+      answer.replaceChildren(
+        el('p', { class: 'answer-text' }, (outcome === 'not_on_the_page' && notOnThePage) || text),
+        ...rules.map((rule) => ruleCard(rule.text, rule.section)),
+      );
     } catch (error) {
       answer.replaceChildren(el('p', { class: 'problem' }, messageOf(error)));
     }
     button.disabled = false;
     button.textContent = 'Ask';
   };
-  return el('div', { class: 'ask' }, form, answer);
+  const suggestions = examples.map((example) =>
+    el('button', { class: 'suggestion', type: 'button', onclick: () => { input.value = example; form.requestSubmit(); } }, example),
+  );
+  return el('div', { class: 'ask' }, form, el('p', { class: 'suggestions' }, el('span', { class: 'quiet' }, 'For example: '), ...suggestions), answer);
 }
 
 export class ApiError extends Error {

@@ -19,7 +19,7 @@ import { loadGoldSets, readLabels, type GoldQuestion, type GoldSet } from './gol
  *   npm run gold                  prints the result. About 12 minutes on the free plan of Groq
  *   npm run gold -- --dev         only the two sample pages. For trying out a prompt, so that the
  *                                 held-out pages stay unseen until the last run
- *   npm run gold -- --save        also writes gold/last-run.json, which the monitoring page shows
+ *   npm run gold -- --save        also writes gold/last-run.json, which the dashboard shows
  *   npm run gold -- --pause 0     no wait between calls, for a paid plan or a local model
  *   npm run gold -- --patient     lets one call take 30 minutes, for a slow local model
  */

@@ -1,11 +1,19 @@
 import { api, ApiError, el, messageOf, show, type Child } from './shared.ts';
 
-/** What the front desk page and the monitoring page share: signing in, calls, forms and tables. */
+/** What all staff pages share: the menu, signing in, calls, forms and tables. */
 
 const KEY = 'staff-key';
 // Kept for this browser tab only, and gone when it closes.
 let staffKey = sessionStorage.getItem(KEY) ?? '';
 let page = { title: '', open: async (): Promise<void> => undefined };
+
+/** The menu follows the people: each group is the work of one team. */
+const MENU = [
+  { team: 'Front desk', items: [['/desk#arrivals', 'Arrivals'], ['/desk#ask', 'Ask the rules']] },
+  { team: 'Operations', items: [['/desk#missed', 'Most missed rules'], ['/desk#quiz', 'Quiz questions']] },
+  { team: 'IT', items: [['/monitor', 'Agent dashboard']] },
+] as const;
+export type Place = (typeof MENU)[number]['items'][number][0];
 
 export const staff = <T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: object): Promise<T> =>
   api<T>(staffKey, method, `/v1/staff${path}`, body);
@@ -27,11 +35,13 @@ function renderSignIn(problem = ''): void {
   const form = el(
     'form',
     { class: 'sign-in' },
+    el('a', { class: 'wordmark', href: '/' }, 'House rules quiz'),
     el('h1', {}, page.title),
+    el('p', { class: 'lead' }, 'This page is for staff. Guests open the link in their message instead.'),
     el('label', { htmlFor: 'key' }, 'Staff key'),
     input,
-    el('p', { class: 'quiet' }, 'It is the STAFF_API_KEY in the .env file.'),
-    el('button', { class: 'primary', type: 'submit' }, 'Open'),
+    el('p', { class: 'quiet' }, 'Your administrator has it. It is STAFF_API_KEY in the .env file, or on the Environment page of the host.'),
+    el('button', { class: 'button', type: 'submit' }, 'Open'),
     el('p', { class: 'problem', role: 'alert' }, problem),
   );
   form.onsubmit = (event) => {
@@ -39,7 +49,7 @@ function renderSignIn(problem = ''): void {
     staffKey = input.value.trim();
     void openStaffPage(page.title, page.open);
   };
-  show(form);
+  show(el('main', {}, form));
   input.focus();
 }
 
@@ -49,15 +59,49 @@ export function signOut(problem = ''): void {
   renderSignIn(problem);
 }
 
-/** Title, a switch in the middle, a link to the other staff page, and the way out. */
-export function pageHeader(title: string, middle: HTMLElement, other: { href: string; label: string }): HTMLElement {
-  return el(
-    'header',
-    {},
-    el('h1', {}, title),
-    middle,
-    el('a', { href: other.href }, other.label),
-    el('button', { class: 'plain', type: 'button', onclick: () => signOut() }, 'Sign out'),
+/** One staff page: the menu on the side, and a title that says what to do here. */
+export function staffPage(options: {
+  place: Place;
+  title: string;
+  /** What this page is for, in one or two sentences. */
+  intro: string;
+  /** A choice for the whole menu, such as the building. */
+  switcher?: HTMLElement;
+  /** A choice for this page only, such as the period. */
+  tools?: HTMLElement;
+  content: HTMLElement;
+}): void {
+  const { place, title, intro, switcher, tools, content } = options;
+  const team = MENU.find(({ items }) => items.some(([href]) => href === place))?.team ?? '';
+  document.title = `${title}, ${team}`;
+  const links = el(
+    'div',
+    { class: 'menu-links', id: 'menu' },
+    switcher ?? null,
+    ...MENU.map((group) =>
+      el(
+        'nav',
+        { 'aria-label': group.team },
+        el('p', { class: 'eyebrow' }, group.team),
+        ...group.items.map(([href, label]) => {
+          const link = el('a', { href }, label);
+          if (href === place) link.setAttribute('aria-current', 'page');
+          return link;
+        }),
+      ),
+    ),
+    el('nav', { class: 'menu-end', 'aria-label': 'More' }, el('a', { href: '/' }, 'How it works'), el('button', { type: 'button', onclick: () => signOut() }, 'Sign out')),
+  );
+  const toggle = el('button', { class: 'button is-quiet menu-button', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'menu' }, 'Menu');
+  toggle.onclick = () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+  show(
+    el('aside', { class: 'menu', 'aria-label': 'Menu' }, el('a', { class: 'wordmark', href: '/' }, 'House rules quiz'), toggle, links),
+    el(
+      'main',
+      {},
+      el('header', { class: 'page-head' }, el('div', {}, el('p', { class: 'eyebrow' }, team), el('h1', {}, title), el('p', { class: 'lead' }, intro)), tools ?? null),
+      content,
+    ),
   );
 }
 
@@ -78,10 +122,17 @@ export async function fill(content: HTMLElement, view: () => Promise<Child[]>): 
   content.removeAttribute('aria-busy');
 }
 
-/** A form with one button. Shows the problem next to the button when the request fails. */
-export function requestForm(label: string, busy: string, fields: HTMLElement[], work: () => Promise<void>): HTMLFormElement {
+/** A form with one button. Shows the problem below the button when the request fails. */
+export function requestForm(options: {
+  label: string;
+  busy: string;
+  fields?: HTMLElement[];
+  quiet?: boolean;
+  work: () => Promise<void>;
+}): HTMLFormElement {
+  const { label, busy, fields = [], quiet = false, work } = options;
   const problem = el('p', { class: 'problem', role: 'alert' });
-  const button = el('button', { class: 'primary', type: 'submit' }, label);
+  const button = el('button', { class: quiet ? 'button is-quiet' : 'button', type: 'submit' }, label);
   const form = el('form', { class: 'request' }, ...fields, button, problem);
   form.onsubmit = async (event) => {
     event.preventDefault();
@@ -99,11 +150,27 @@ export function requestForm(label: string, busy: string, fields: HTMLElement[], 
   return form;
 }
 
+/** A field with its name above it and, if needed, a hint below. */
+export function field(label: string, input: HTMLInputElement | HTMLSelectElement, hint = ''): HTMLElement {
+  return el('div', { class: 'field' }, el('label', { htmlFor: input.id }, label), input, hint ? el('p', { class: 'quiet' }, hint) : null);
+}
+
+/** A part of a page. The title is a question or a task, and the text below says how to read it. */
+export function block(title: string, explanation: string, ...children: Child[]): HTMLElement {
+  return el('section', { class: 'block' }, el('h2', {}, title), explanation ? el('p', { class: 'explanation' }, explanation) : null, ...children);
+}
+
+/** A number that a person should see first. */
+export function tile(value: string, label: string, detail = ''): HTMLElement {
+  return el('div', { class: 'tile' }, el('strong', {}, value), el('span', {}, label), detail ? el('p', { class: 'quiet' }, detail) : null);
+}
+
 export type Cell = Node | string;
 
-export function table(columns: string[], rows: Cell[][], caption = ''): HTMLTableElement {
+export function table(columns: string[], rows: Cell[][]): HTMLTableElement {
   const cell = (content: Cell, index: number): HTMLElement => {
-    const node = el('td', {}, content);
+    // Times and numbers stay on one line.
+    const node = el('td', { class: typeof content === 'string' && content.length < 16 ? 'is-short' : '' }, content);
     // On a phone there is no head row, so every cell carries the name of its column.
     node.dataset['label'] = columns[index] ?? '';
     return node;
@@ -111,8 +178,18 @@ export function table(columns: string[], rows: Cell[][], caption = ''): HTMLTabl
   return el(
     'table',
     {},
-    caption && el('caption', {}, caption),
     el('thead', {}, el('tr', {}, ...columns.map((column) => el('th', {}, column)))),
     el('tbody', {}, ...rows.map((row) => el('tr', {}, ...row.map(cell)))),
   );
 }
+
+const COMPANY: Record<string, string> = { groq: 'Groq', cohere: 'Cohere', openrouter: 'OpenRouter', local: 'Local' };
+
+/** "groq:openai/gpt-oss-120b" is for machines. People read "Groq gpt-oss-120b", without the date of a version. */
+export function modelName(id: string): string {
+  const [, provider = '', model = ''] = /^([^:]+):(.+)$/.exec(id) ?? [];
+  return model ? `${COMPANY[provider] ?? provider} ${model.replace(/^.*\//, '').replace(/-\d{2}-\d{4}$/, '')}` : id;
+}
+
+export const clock = (time: string): string =>
+  new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

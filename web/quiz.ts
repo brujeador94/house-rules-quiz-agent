@@ -1,5 +1,5 @@
 import type { GuestAttempt, GuestQuestion, GuestSession, QuestionReply } from '../src/http/contracts.ts';
-import { answerLine, api, ApiError, askBox, el, messageOf, plate, plural, show, sign } from './shared.ts';
+import { answerLine, api, ApiError, askBox, chip, el, messageOf, plural, ruleCard, show, type Child } from './shared.ts';
 
 /**
  * The guest page. The server holds the state: this page only shows it. So a reload, a second tab or
@@ -14,7 +14,7 @@ const open = (retakeOf?: string): Promise<GuestSession> =>
   api(token, 'POST', '/v1/guest/attempts', retakeOf ? { retakeOf } : {});
 
 function render(session: GuestSession): void {
-  document.title = `House rules quiz, ${session.buildingName}`;
+  document.title = `House rules, ${session.buildingName}`;
   const { attempt } = session;
   if (!attempt) return renderStart(session);
   if (attempt.result) return renderResult(session, attempt, attempt.result);
@@ -22,17 +22,22 @@ function render(session: GuestSession): void {
   if (next) renderQuestion(session, attempt, next);
 }
 
+const building = (name: string): HTMLElement => el('p', { class: 'eyebrow' }, name);
+
 function renderStart(session: GuestSession): void {
   const problem = el('p', { class: 'problem', role: 'alert' });
-  const button = el('button', { class: 'primary', type: 'button' }, 'Start the quiz');
+  const button = el('button', { class: 'button', type: 'button' }, 'Start the quiz');
   button.onclick = () => run(button, problem, 'Opening…', () => open());
   show(
-    el('h1', { class: 'nameplate' }, session.buildingName),
+    el('p', { class: 'eyebrow' }, 'Before you arrive'),
+    el('h1', {}, 'Welcome to ', el('em', {}, session.buildingName)),
+    el('p', { class: 'lead' }, 'A few short questions about the house rules, so nothing surprises you during your stay.'),
     el(
-      'div',
-      { class: 'lead' },
-      el('p', {}, 'A few questions about the house rules, before you arrive. It takes about two minutes.'),
-      el('p', {}, 'This is not an exam. You can check in with any score. The front desk sees which rules to explain to you.'),
+      'ul',
+      { class: 'facts' },
+      el('li', {}, el('strong', {}, 'Two minutes'), ' on your phone. You can stop and continue later.'),
+      el('li', {}, el('strong', {}, 'Not an exam.'), ' You can check in with any score.'),
+      el('li', {}, el('strong', {}, 'We help.'), ' The front desk explains what was not clear.'),
     ),
     button,
     problem,
@@ -42,12 +47,11 @@ function renderStart(session: GuestSession): void {
 function renderQuestion(session: GuestSession, attempt: GuestAttempt, question: GuestQuestion): void {
   const { choose } = question;
   const several = choose > 1;
+  const isLast = attempt.questions.filter((item) => item.pickedOptionIds === null).length === 1;
   const problem = el('p', { class: 'problem', role: 'alert' });
-  const button = el('button', { class: 'primary', type: 'submit', disabled: true }, 'Save answer');
+  const button = el('button', { class: 'button', type: 'submit', disabled: true }, isLast ? 'Save and see the result' : 'Save and continue');
 
-  const inputs = question.options.map((option) =>
-    el('input', { type: several ? 'checkbox' : 'radio', name: 'option', value: option.id }),
-  );
+  const inputs = question.options.map((option) => el('input', { type: several ? 'checkbox' : 'radio', name: 'option', value: option.id }));
   const picked = (): string[] => inputs.filter((input) => input.checked).map((input) => input.value);
 
   const form = el(
@@ -57,16 +61,11 @@ function renderQuestion(session: GuestSession, attempt: GuestAttempt, question: 
       'fieldset',
       {},
       el('legend', {}, el('h1', {}, question.prompt)),
-      several && el('p', { class: 'choose' }, `Choose ${choose}`),
-      el(
-        'div',
-        { class: 'options' },
-        ...question.options.map((option, index) =>
-          el('label', { class: 'option' }, inputs[index] ?? '', el('span', {}, option.text)),
-        ),
-      ),
+      el('p', { class: 'choose' }, several ? `Choose ${choose} answers` : 'Choose one answer'),
+      ...question.options.map((option, index) => el('label', { class: 'option' }, inputs[index] ?? '', el('span', {}, option.text))),
     ),
-    el('div', { class: 'action' }, button, el('p', { class: 'quiet' }, 'You cannot change an answer after you save it.')),
+    button,
+    el('p', { class: 'quiet' }, 'A saved answer cannot be changed.'),
     problem,
   );
   form.onchange = () => {
@@ -82,73 +81,74 @@ function renderQuestion(session: GuestSession, attempt: GuestAttempt, question: 
     );
   };
 
-  show(el('p', { class: 'building' }, session.buildingName), street(attempt, question), form);
+  show(building(session.buildingName), progress(attempt, question), form);
 }
 
-/** The questions as houses in a street: plates for the ones behind you, outlines for the ones ahead. */
-function street(attempt: GuestAttempt, current: GuestQuestion): HTMLElement {
-  const label = `Question ${current.position} of ${attempt.questions.length}`;
+/** One line per question: filled for the ones behind you. */
+function progress(attempt: GuestAttempt, current: GuestQuestion): HTMLElement {
   return el(
     'div',
-    { class: 'street', role: 'img', 'aria-label': label },
-    ...attempt.questions.map((question) =>
-      plate(question.position, question.id === current.id ? 'current' : question.pickedOptionIds ? 'done' : 'open'),
+    { class: 'progress' },
+    el('p', { class: 'count' }, `Question ${current.position} of ${attempt.questions.length}`),
+    el(
+      'div',
+      { class: 'bar-steps', 'aria-hidden': 'true' },
+      ...attempt.questions.map((question) => el('i', { class: question.id === current.id ? 'is-now' : question.pickedOptionIds ? 'is-done' : '' })),
     ),
   );
 }
 
 function renderResult(session: GuestSession, attempt: GuestAttempt, result: NonNullable<GuestAttempt['result']>): void {
-  const missed = result.review.filter((item) => item.score < result.maxScore);
+  const { review, maxScore, finalScore, passScore, passed } = result;
+  // Later questions are about the mistakes that cost more, so those rules come first.
+  const missed = review.filter((item) => item.score < maxScore).reverse();
   const attemptsLeft = session.attemptsAllowed - session.attemptsUsed;
   const problem = el('p', { class: 'problem', role: 'alert' });
-  const retake = el('button', { class: 'primary', type: 'button' }, 'Take it again');
+  const retake = el('button', { class: 'button', type: 'button' }, 'Try again with new questions');
   retake.onclick = () => run(retake, problem, 'Writing new questions, up to 40 seconds…', () => open(attempt.id));
 
   show(
-    el('p', { class: 'building' }, session.buildingName),
-    el('h1', {}, result.passed ? 'You know the house rules' : 'Some rules need a second look'),
+    building(session.buildingName),
+    el('h1', {}, ...headline(passed, missed.length)),
     el(
       'p',
       { class: 'score' },
-      el('strong', {}, result.finalScore.toFixed(2)),
-      ` of ${result.maxScore}. You need ${result.passScore} to pass.`,
+      el('strong', {}, `${review.length - missed.length} of ${review.length}`),
+      ' right',
     ),
-    el('p', { class: 'lead' }, whatHappensNext(result.passed, missed.length)),
-    session.canRetake &&
+    el('p', { class: 'quiet' }, `Your score is ${finalScore.toFixed(2)} of ${maxScore} points, and ${passScore} is a pass. You can check in with any score.`),
+    el('p', { class: 'lead' }, whatHappensNext(missed.length)),
+    missed.length > 0 &&
       el(
-        'div',
-        { class: 'action' },
-        retake,
-        el(
-          'p',
-          { class: 'quiet' },
-          `New questions, without the rules you already know. ${plural(attemptsLeft, 'attempt')} left.`,
-        ),
+        'section',
+        { class: 'remember' },
+        el('h2', {}, missed.length === 1 ? 'Remember this rule' : `Remember these ${missed.length} rules`),
+        ...missed.map((item) => el('div', {}, ruleCard(item.rule), whatYouThought(item.picked, item.correct))),
       ),
+    session.canRetake && el('div', { class: 'again' }, retake, el('p', { class: 'quiet' }, `If you like. It leaves out the rules you already know. ${plural(attemptsLeft, 'attempt')} left.`)),
     problem,
     el(
       'section',
-      { class: 'questions' },
-      el('h2', {}, 'Do you have a question about the rules?'),
-      askBox((question) => api<QuestionReply>(token, 'POST', '/v1/guest/questions', { question })),
+      { class: 'remember' },
+      el('h2', {}, 'Do you have a question?'),
+      askBox({ ask: (question) => api<QuestionReply>(token, 'POST', '/v1/guest/questions', { question }), examples: ['What time is check-in?', 'Can friends visit me?'] }),
       el('p', { class: 'quiet' }, 'The answer comes only from the house rules. Please leave out names and other personal data.'),
     ),
     el(
-      'ol',
-      { class: 'review' },
-      ...result.review.map((item) =>
-        el(
-          'li',
-          { class: item.score < result.maxScore ? 'is-missed' : 'is-right' },
-          plate(item.position),
+      'details',
+      { class: 'attempt' },
+      el('summary', {}, 'See all your answers'),
+      el(
+        'ol',
+        { class: 'cards' },
+        ...review.map((item) =>
           el(
-            'div',
-            {},
-            el('h2', {}, item.prompt),
+            'li',
+            { class: 'card' },
+            el('p', {}, item.score === maxScore ? chip('green', 'Right') : item.score === 0 ? chip('red', 'Not right') : chip('amber', 'Half right')),
+            el('h3', {}, item.prompt),
             answerLine('You answered', item.picked),
-            item.score < result.maxScore && !saysTheSame(item.correct, item.rule) && answerLine('Right answer', item.correct),
-            item.score < result.maxScore && sign(item.rule),
-            el('p', { class: 'points' }, pointsLine(item.score, result.maxScore)),
+            item.score < maxScore && answerLine('Right answer', item.correct),
           ),
         ),
       ),
@@ -156,21 +156,20 @@ function renderResult(session: GuestSession, attempt: GuestAttempt, result: NonN
   );
 }
 
-/** Template questions use the rule itself as the answer. Then the sign is enough. */
-function saysTheSame(answers: string[], rule: string): boolean {
-  return answers.join(' ').length === rule.length && answers.every((answer) => rule.includes(answer));
+/** Only the wrong part of an answer. With "choose 2", one of the two can be right. */
+function whatYouThought(picked: string[], correct: string[]): HTMLElement {
+  const mistaken = picked.filter((answer) => !correct.includes(answer));
+  return mistaken.length > 0 ? answerLine('You answered', mistaken) : el('p', { class: 'quiet' }, 'You found one of the two right answers.');
 }
 
-function pointsLine(score: number, max: number): string {
-  if (score === max) return `Right, ${max} of ${max} points`;
-  return `${score === 0 ? 'Not right' : 'Partly right'}, ${Number(score.toFixed(2))} of ${max} points`;
+function headline(passed: boolean, missed: number): Child[] {
+  if (missed === 0) return ['You know ', el('em', {}, 'every rule')];
+  return passed ? ['You know the ', el('em', {}, 'house rules')] : ['A few rules ', el('em', {}, 'to remember')];
 }
 
-function whatHappensNext(passed: boolean, missed: number): string {
-  if (missed === 0) return 'Nothing left to explain. See you soon.';
-  return passed
-    ? 'The front desk will mention the rules on the signs below when you arrive.'
-    : 'The front desk will go over the rules on the signs below with you when you arrive.';
+function whatHappensNext(missed: number): string {
+  if (missed === 0) return 'Nothing left to explain. Enjoy your stay.';
+  return `At check-in, the front desk goes over ${missed === 1 ? 'one rule' : `${missed} rules`} with you. Nothing else to do.`;
 }
 
 /** Runs one request behind a button. If it fails, the button comes back and the reason is shown. */
@@ -192,14 +191,14 @@ async function run(button: HTMLButtonElement, problem: HTMLElement, busy: string
 
 async function start(): Promise<void> {
   if (!token) {
-    show(el('h1', {}, 'This link is not complete'), el('p', {}, 'Open the full link from your message, or ask the front desk for a new one.'));
+    show(el('h1', {}, 'This link is not complete'), el('p', { class: 'lead' }, 'Open the full link from your message, or ask the front desk for a new one.'));
     return;
   }
   try {
     render(await load());
   } catch (error) {
-    const again = el('button', { class: 'primary', type: 'button', onclick: () => void start() }, 'Try again');
-    show(el('h1', {}, 'The quiz did not open'), el('p', {}, messageOf(error)), again);
+    const again = el('button', { class: 'button', type: 'button', onclick: () => void start() }, 'Try again');
+    show(el('h1', {}, 'The quiz did not open'), el('p', { class: 'lead' }, messageOf(error)), again);
   }
 }
 

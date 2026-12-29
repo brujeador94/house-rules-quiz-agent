@@ -35,9 +35,13 @@ export interface TraceSink {
   send(trace: RunTrace, info: TraceInfo): void;
   /** Start of the address of a trace. The ID of the run without dashes comes behind it. */
   tracesUrl(): string | null;
+  /** Why Langfuse gets nothing, or null when it is connected. */
+  problem(): string | null;
   /** Sends what is still waiting. Takes 3 seconds at most. */
   close(): Promise<void>;
 }
+
+const ASK_AGAIN_MS = 60_000;
 
 export function connectLangfuse(settings: LangfuseSettings, onProblem: (message: string) => void): TraceSink {
   const provider = new NodeTracerProvider({ spanProcessors: [new LangfuseSpanProcessor(settings)] });
@@ -46,21 +50,38 @@ export function connectLangfuse(settings: LangfuseSettings, onProblem: (message:
   const report = (error: unknown): void => onProblem(error instanceof Error ? error.message : String(error));
   setGlobalErrorHandler(report);
 
-  // The keys belong to one project. Asking for its ID gives us the links, and shows at the start if
-  // the keys are right.
+  // The keys belong to one project. Asking for its ID gives us the links, and shows if the keys are right.
   let tracesUrl: string | null = null;
-  findProjectId(settings).then((id) => {
-    tracesUrl = `${settings.baseUrl}/project/${id}/traces/`;
-  }, report);
+  let problem: string | null = null;
+  let askedAt = 0;
+  function connect(): void {
+    askedAt = Date.now();
+    findProjectId(settings).then(
+      (id) => {
+        tracesUrl = `${settings.baseUrl}/project/${id}/traces/`;
+        problem = null;
+      },
+      (error) => {
+        problem = error instanceof Error ? error.message : String(error);
+        report(error);
+      },
+    );
+  }
+  connect();
 
   return {
     tracesUrl: () => tracesUrl,
+    problem() {
+      // Langfuse can be back in the meantime. Whoever looks at the dashboard starts the next try.
+      if (problem && Date.now() - askedAt > ASK_AGAIN_MS) connect();
+      return problem;
+    },
     send(trace, info) {
       const { name, tags, version } = info;
       propagateAttributes({ traceName: name, tags, version }, () => {
         const root = startObservation(
           name,
-          { input: info.input, output: info.output, metadata: info.metadata, ...problem(info.warning, 'WARNING') },
+          { input: info.input, output: info.output, metadata: info.metadata, ...level(info.warning, 'WARNING') },
           { asType: 'agent', startTime: trace.startedAt, parentSpanContext: traceStart(trace.runId) },
         );
         for (const step of trace.steps) sendStep(step, root.otelSpan.spanContext());
@@ -77,8 +98,10 @@ export function connectLangfuse(settings: LangfuseSettings, onProblem: (message:
 
 async function findProjectId({ publicKey, secretKey, baseUrl }: LangfuseSettings): Promise<string> {
   const authorization = `Basic ${Buffer.from(`${publicKey}:${secretKey}`).toString('base64')}`;
-  const response = await fetch(`${baseUrl}/api/public/projects`, { headers: { authorization }, signal: AbortSignal.timeout(5_000) });
-  if (!response.ok) throw new Error(`${baseUrl} answered with HTTP ${response.status}. Are the keys right?`);
+  const response = await fetch(`${baseUrl}/api/public/projects`, { headers: { authorization }, signal: AbortSignal.timeout(5_000) }).catch(() => {
+    throw new Error(`${baseUrl} cannot be reached`);
+  });
+  if (!response.ok) throw new Error(`${baseUrl} refused the keys with HTTP ${response.status}`);
   const { data } = (await response.json()) as { data: Array<{ id: string }> };
   if (!data[0]) throw new Error('These keys belong to no project');
   return data[0].id;
@@ -93,7 +116,7 @@ function traceStart(runId: string): Parent {
 }
 
 function sendStep(step: TracedStep, parentSpanContext: Parent): void {
-  const attributes = { input: step.input, output: step.output, ...problem(step.warning, 'WARNING') };
+  const attributes = { input: step.input, output: step.output, ...level(step.warning, 'WARNING') };
   const options = { startTime: step.startedAt, parentSpanContext };
   // Langfuse shows the steps that judge with their own icon.
   const observation = /inspect|check|mask/.test(step.name)
@@ -115,12 +138,12 @@ function sendCall(call: CallDetails, parentSpanContext: Parent): void {
       output: call.reply,
       usageDetails: { input: call.inputTokens ?? 0, output: call.outputTokens ?? 0 },
       metadata: { purpose: call.purpose, servedBy: call.servedBy, httpStatus: call.httpStatus },
-      ...problem(call.outcome === 'ok' ? null : `${call.outcome}: ${call.error}`, 'ERROR'),
+      ...level(call.outcome === 'ok' ? null : `${call.outcome}: ${call.error}`, 'ERROR'),
     },
     { asType: 'generation', startTime: call.startedAt, parentSpanContext },
   ).end(call.endedAt);
 }
 
-function problem(message: string | null, level: 'WARNING' | 'ERROR'): { level?: 'WARNING' | 'ERROR'; statusMessage?: string } {
-  return message === null ? {} : { level, statusMessage: message };
+function level(message: string | null, name: 'WARNING' | 'ERROR'): { level?: 'WARNING' | 'ERROR'; statusMessage?: string } {
+  return message === null ? {} : { level: name, statusMessage: message };
 }

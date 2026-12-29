@@ -9,6 +9,7 @@ const healthy: AgentState = {
   lastCalls: Array.from({ length: 20 }, () => ({ outcome: 'ok' })),
   firstTry: { checked: 60, accepted: 50 },
   timeLimitSeconds: 40,
+  langfuseProblem: null,
 };
 const quiz = (change: Partial<AgentState['quizzes'][number]>): Partial<AgentState> => ({ quizzes: [{ ...healthy.quizzes[0]!, ...change }] });
 const calls = (...outcomes: string[]) => ({ lastCalls: [...outcomes.map((outcome) => ({ outcome })), ...healthy.lastCalls].slice(0, 20) });
@@ -22,7 +23,7 @@ describe('alerts', () => {
 
   it('say when guests get template questions although there are models', () => {
     assert.deepEqual(alerts(quiz({ origin: 'template' })), ['act: Hill House: guests get template questions']);
-    assert.deepEqual(alerts({ ...quiz({ origin: 'template' }), hasModels: false }), ['watch: No model key is set']);
+    assert.deepEqual(alerts({ ...quiz({ origin: 'template' }), hasModels: false }), ['watch: No AI key is set']);
   });
 
   it('say when a rules page is down, and which version guests get', () => {
@@ -34,8 +35,8 @@ describe('alerts', () => {
 
   it('tell single failures from an outage', () => {
     assert.deepEqual(alerts(calls('timeout', 'ok', 'timeout', 'rate_limited', 'timeout')), []);
-    assert.deepEqual(alerts(calls('timeout', 'ok', 'timeout', 'timeout', 'timeout', 'timeout')), ['watch: 5 of the last 20 model calls failed']);
-    assert.deepEqual(alerts(calls('timeout', 'timeout', 'timeout', 'timeout', 'timeout')), ['act: No model is answering']);
+    assert.deepEqual(alerts(calls('timeout', 'ok', 'timeout', 'timeout', 'timeout', 'timeout')), ['watch: 5 of the last 20 AI calls failed']);
+    assert.deepEqual(alerts(calls('timeout', 'timeout', 'timeout', 'timeout', 'timeout')), ['act: No AI model is answering']);
   });
 
   it('warn when a model checked its own work, when it was slow, and when most questions fail', () => {
@@ -43,6 +44,12 @@ describe('alerts', () => {
     assert.deepEqual(alerts(quiz({ seconds: 31 })), ['watch: Hill House: the last quiz took 31 seconds']);
     assert.deepEqual(alerts({ firstTry: { checked: 30, accepted: 14 } }), ['watch: The checks reject many questions']);
     assert.deepEqual(alerts({ firstTry: { checked: 6, accepted: 1 } }), [], 'six questions are too few to judge');
+  });
+
+  it('say why Langfuse gets no traces, and which address the US region needs', () => {
+    const [alert] = alertsFor({ ...healthy, langfuseProblem: 'https://cloud.langfuse.com refused the keys with HTTP 401' });
+    assert.deepEqual([alert?.level, alert?.title], ['watch', 'Langfuse gets no traces']);
+    assert.match(alert?.advice ?? '', /HTTP 401.*us\.cloud\.langfuse\.com/);
   });
 
   it('put what is urgent first', () => {

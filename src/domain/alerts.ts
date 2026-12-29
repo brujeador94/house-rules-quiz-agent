@@ -20,6 +20,8 @@ export interface AgentState {
   /** Questions of the latest quizzes that were checked, and how many passed at the first try. */
   firstTry: { checked: number; accepted: number };
   timeLimitSeconds: number;
+  /** Null when Langfuse is connected or not used. */
+  langfuseProblem: string | null;
 }
 
 /** First guesses. Change them when real traffic shows what is normal. */
@@ -45,20 +47,20 @@ export function alertsFor(state: AgentState): Alert[] {
   const calls = state.lastCalls.slice(0, CALLS_TO_LOOK_AT);
   const failed = calls.filter(({ outcome }) => outcome !== 'ok');
   if (calls.length >= FAILED_IN_A_ROW && calls.slice(0, FAILED_IN_A_ROW).every(({ outcome }) => outcome !== 'ok')) {
-    act('No model is answering', `The last ${FAILED_IN_A_ROW} calls failed. Check the keys and the limits of the providers.`);
+    act('No AI model is answering', `The last ${FAILED_IN_A_ROW} calls failed. Check the keys and the limits of the providers.`);
   } else if (failed.length >= FAILED_CALLS_TO_WATCH) {
-    watch(`${failed.length} of the last ${calls.length} model calls failed`, 'The next model in the chain took over. See the reasons in the table of models.');
+    watch(`${failed.length} of the last ${calls.length} AI calls failed`, 'The next AI model took over. The reasons are below, under "Do the AI models answer?".');
   }
 
   if (!state.hasModels) {
-    watch('No model key is set', 'All questions come from templates. Put GROQ_API_KEY in the .env file and restart.');
+    watch('No AI key is set', 'All questions come from templates. Put GROQ_API_KEY and COHERE_API_KEY in the .env file and restart.');
   }
   for (const { building, origin, independentCheck, seconds } of state.quizzes) {
     if (origin === 'template' && state.hasModels) {
-      act(`${building}: guests get template questions`, 'No model question was ready when this quiz was written. Press "Write a new quiz" on the front desk page.');
+      act(`${building}: guests get template questions`, 'No AI question was ready when this quiz was written. Open "Quiz questions" in the menu and press "Write a new quiz".');
     }
     if (independentCheck === false) {
-      watch(`${building}: no second opinion`, 'The same model wrote and checked this quiz, because no other model answered.');
+      watch(`${building}: no second opinion`, 'The same AI wrote and checked this quiz, because no other one answered.');
     }
     if (seconds > state.timeLimitSeconds * SLOW_SHARE_OF_LIMIT) {
       watch(`${building}: the last quiz took ${Math.round(seconds)} seconds`, `The limit is ${state.timeLimitSeconds}. After that, templates fill the gaps.`);
@@ -70,6 +72,12 @@ export function alertsFor(state: AgentState): Alert[] {
     watch(
       `The checks reject many questions`,
       `Only ${accepted} of the last ${checked} passed at the first try. Read the reasons below, and run the gold set before you change a prompt.`,
+    );
+  }
+  if (state.langfuseProblem) {
+    watch(
+      'Langfuse gets no traces',
+      `${state.langfuseProblem}. Check the three LANGFUSE lines in the .env file and restart. A project in the US region needs https://us.cloud.langfuse.com.`,
     );
   }
   return alerts.sort((a, b) => a.level.localeCompare(b.level));

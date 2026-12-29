@@ -273,6 +273,25 @@ describe('a finished attempt', () => {
   });
 });
 
+describe('the web pages', () => {
+  it('answer, with every style, font and page they point to', async (t) => {
+    const test = await startTestApp();
+    t.after(() => test.close());
+    const read = async (path: string): Promise<string> => {
+      const { statusCode, body } = await test.app.inject(path);
+      assert.equal(statusCode, 200, path);
+      return body;
+    };
+    const texts = await Promise.all(['/', '/desk', '/monitor', '/quiz', '/assets/styles.css'].map(read));
+    const targets = texts.flatMap((text) => [...text.matchAll(/(?:href="|src="|url\(')(\/[^"'#]*)/g)].map(([, path = '']) => path));
+    // The scripts are not in the repository. "npm run build" makes them.
+    const written = [...new Set(targets)].filter((path) => !path.endsWith('.js'));
+    assert.ok(written.length >= 8, written.join(' '));
+    for (const path of written) if (path !== '/docs') await read(path);
+    assert.match(texts[0] ?? '', /step by step/);
+  });
+});
+
 describe('the front desk', () => {
   let test: TestApp;
   before(async () => {
@@ -354,7 +373,8 @@ describe('the front desk', () => {
     assert.ok(wrong && readPage('harbor-lofts').replace(/\*\*/g, '').replace(/\s+/g, ' ').includes(wrong.rule));
     assert.notDeepEqual(wrong.picked, wrong.correct);
     assert.ok([...wrong.picked, ...wrong.correct].every((text) => text.length > 1), 'texts, not option IDs');
-    assert.ok(body.guest.goOver.some(({ rule }) => wrong.rule.includes(rule)));
+    assert.ok(wrong.rule.includes(body.guest.goOver[0]?.rule ?? 'none'), 'the costliest mistake comes first');
+    assert.ok(body.guest.goOver.length > 1, 'and the half right answer after it');
 
     assert.equal((await test.staff('GET', '/buildings/harbor-lofts/guests/BOOK-9999')).status, 404);
     assert.equal((await test.staff('GET', '/buildings/pine-court/guests/BOOK-3010')).status, 404, 'another building');

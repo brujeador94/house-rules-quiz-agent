@@ -93,6 +93,21 @@ when the guest asks for it.
 last of six questions counts 1.61 times the first. That place goes to the mistake that costs a guest most:
 towing, a lost stay, a high fee. `riskOf` in `parse-rules.ts` is a short word list that anyone can read.
 
+## Pages
+
+| Address | For | What it answers |
+|---|---|---|
+| `/` | everybody | What is this, and where do I go? |
+| `/quiz#...` | guests | The quiz, the result, and questions about the rules. The link is the key |
+| `/desk#arrivals`, `/desk#ask` | front desk | Who comes today, and what do I explain? What do the rules say? |
+| `/desk#missed`, `/desk#quiz` | operations | Which rules are unclear? What do we ask? |
+| `/monitor` | IT | Does the AI work, and are its questions good? |
+
+The menu has one group per team, and every page says in a sentence what to do there. A colour never stands alone,
+there is always a word next to it. The pages are plain TypeScript without a framework and only show what the API
+returns, so whatever a page can do, the API can do too. Fonts, styles and scripts come from the app itself, and the
+content security policy allows nothing from anywhere else.
+
 ## Guardrails
 
 | Risk | What stops it |
@@ -117,38 +132,39 @@ towing, a lost stay, a high fee. `riskOf` in `parse-rules.ts` is a short word li
 
 | Failure | What the guest sees | What we see |
 |---|---|---|
-| A model is slow, down or over its limit | Nothing. The next model takes over | The call with its reason, in `llm_calls` and on the front desk page |
+| A model is slow, down or over its limit | Nothing. The next model takes over | The call with its reason, in `llm_calls` and on the dashboard |
 | All models are down | A quiz from templates | "Written from templates" and the reason |
 | The rules page is down | The quiz from the last version we read | A warning in the log |
 | The rules page was never readable | No link is created | An error that names the address and the HTTP status |
 | The page is too short for 5 questions | No link is created | An error that says so |
 | No model can answer a question about the rules | The closest rules, word for word, found without a model | "Closest rules" next to the question |
-| Langfuse is down, or its keys are wrong | Nothing | A warning in the log. The app does not wait for it |
+| Langfuse is down, or its keys are wrong | Nothing | An alert on the dashboard with the reason. The app does not wait for it |
 | The connection drops while answering | "No connection", and the button again | Nothing. The same answer sent twice counts once |
 
 ## Monitoring
 
 Two views on the same runs, for two readers.
 
-**The monitoring page** (`/monitor`, or `GET /v1/staff/monitoring?days=7`) is for whoever is on shift. It comes
+**The agent dashboard** (`/monitor`, or `GET /v1/staff/monitoring?days=7`) is for whoever is on shift. It comes
 from our own database, so it works without any account. Alerts are plain rules in `src/domain/alerts.ts`:
 
 | Alert | When | Level |
 |---|---|---|
 | The rules page cannot be read | The last try failed | act now |
-| No model is answering | The last 5 calls failed | act now |
+| No AI model is answering | The last 5 calls failed | act now |
 | Guests get template questions | Models are set up, and no question came from one | act now |
-| Model calls fail | 5 of the last 20 | look today |
+| AI calls failed | 5 of the last 20 | look today |
 | No second opinion | One model wrote and checked the same quiz | look today |
 | The checks reject many questions | Less than 60% pass at the first try, over at least 12 | look today |
 | The last quiz was slow | More than 75% of the time limit | look today |
-| No model key is set | Always, until there is one | look today |
+| No AI key is set | Always, until there is one | look today |
+| Langfuse gets no traces | Its keys are set, and it refuses them or cannot be reached | look today |
 
 The numbers are first guesses and need real traffic.
 
 **Langfuse** is for whoever changes a prompt. Each run is one trace with every step, prompt, reply, time and
 token count, tagged with the building and the prompt version. The link stands next to each quiz on the
-monitoring page. It is on when both keys are in `.env`. It receives rules, questions and replies of models,
+dashboard. It is on when both keys are in `.env`. It receives rules, questions and replies of models,
 and nothing about a guest.
 
 **Before a prompt changes**, `npm run gold` shows whether bad questions still get stopped. See
@@ -166,6 +182,7 @@ and nothing about a guest.
 | What makes a question unacceptable | `src/agent/guardrails.ts` in code, `src/agent/check.ts` with a model |
 | Answers to questions about the rules | `src/mastra/workflows/answer-question.ts` |
 | When an alert appears | `src/domain/alerts.ts` |
+| A page | `web/quiz.ts` for guests, `web/desk.ts` and `web/guests.ts` for front desk and operations, `web/monitor.ts` for IT |
 | Models, limits, pass score, attempts | `.env` |
-| Another provider with the same API format | one line in `PROVIDERS`, `src/config.ts` |
+| Another provider of models | one line in `PROVIDERS`, `src/config.ts`, and its small differences in `src/llm/client.ts` |
 | Another database | `src/store/`, nothing else holds SQL |

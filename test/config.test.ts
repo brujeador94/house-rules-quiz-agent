@@ -11,7 +11,7 @@ describe('settings', () => {
     assert.equal(config.questionsPerQuiz, 6);
     assert.equal(config.publicUrl, 'http://localhost:3000');
     assert.deepEqual(config.models, []);
-    assert.equal(config.modelsWithoutKey.length, 3);
+    assert.equal(config.modelsWithoutKey.length, 4);
   });
 
   it('stop the app when the staff key is missing or short', () => {
@@ -34,6 +34,11 @@ describe('settings', () => {
       ['openrouter', 'z-ai/glm-5.3:free', 'k1'],
       ['groq', 'openai/gpt-oss-20b', 'k2'],
     ]);
+  });
+
+  it('let one company write and another one check', () => {
+    const [writer, checker] = loadConfig({ STAFF_API_KEY, GROQ_API_KEY: 'k1', COHERE_API_KEY: 'k2' }).models;
+    assert.deepEqual([writer?.provider, checker?.provider], ['groq', 'cohere']);
   });
 
   it('take a model on this machine by its address, without a key', () => {

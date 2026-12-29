@@ -172,7 +172,8 @@ function toRejection(round: number, slot: Slot, draft: QuestionDraft | undefined
 }
 
 export function describeRejections({ rejected }: { rejected: readonly Rejection[] }): { output: unknown; warning: string | null } {
-  return { output: { rejected }, warning: rejected.length > 0 ? `${rejected.length} rejected` : null };
+  const reasons = rejected.map(({ question, problems }) => `"${question ?? 'No question'}" ${problems.join(' ')}`);
+  return { output: { rejected }, warning: reasons.length > 0 ? `${reasons.length} rejected. ${reasons.join(' ')}` : null };
 }
 
 export const toLine = ({ slot, kind, rules }: Slot): string => `${slot} ${kind}: ${rules.map((rule) => rule.text).join(' + ')}`;

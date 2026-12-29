@@ -1,6 +1,6 @@
 {
   "name": "house-rules-quiz-agent",
-  "version": "1.2.0",
+  "version": "1.4.1",
   "private": true,
   "description": "Turns a building's house rules (Markdown at a URL) into a scored pre-arrival quiz for guests.",
   "type": "module",

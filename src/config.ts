@@ -4,9 +4,10 @@ import { POINTS_PER_QUESTION } from './domain/scoring.ts';
 import type { ModelRef } from './llm/client.ts';
 import type { LangfuseSettings } from './observability/langfuse.ts';
 
-/** All speak the OpenAI chat format. Another provider with that format is one more line. */
+/** All speak the OpenAI chat format. Small differences are in src/llm/client.ts. */
 const PROVIDERS = {
   groq: { baseUrl: 'https://api.groq.com/openai/v1', needs: 'GROQ_API_KEY' },
+  cohere: { baseUrl: 'https://api.cohere.ai/compatibility/v1', needs: 'COHERE_API_KEY' },
   openrouter: { baseUrl: 'https://openrouter.ai/api/v1', needs: 'OPENROUTER_API_KEY' },
   // A model on your own machine, for example with Ollama or llama.cpp. It needs an address, no key.
   local: { baseUrl: null, needs: 'LOCAL_MODEL_URL' },
@@ -36,9 +37,17 @@ const Environment = z.object({
   ]),
 
   GROQ_API_KEY: z.string().optional(),
+  COHERE_API_KEY: z.string().optional(),
   OPENROUTER_API_KEY: z.string().optional(),
   LOCAL_MODEL_URL: z.url().optional(),
-  LLM_CHAIN: commaList.default(['groq:openai/gpt-oss-120b', 'groq:openai/gpt-oss-20b', 'openrouter:openrouter/free']),
+  // The first one writes and the second one checks, so the second opinion comes from another company.
+  // When one company is down, two models of different makes are still left.
+  LLM_CHAIN: commaList.default([
+    'groq:openai/gpt-oss-120b',
+    'cohere:command-a-plus-05-2026',
+    'groq:openai/gpt-oss-20b',
+    'openrouter:openrouter/free',
+  ]),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(60_000).default(15_000),
   GENERATION_DEADLINE_MS: z.coerce.number().int().min(1_000).max(120_000).default(40_000),
 

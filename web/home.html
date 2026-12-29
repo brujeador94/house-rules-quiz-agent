@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>House rules quiz: how it works</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="home">
+    <header class="top">
+      <a class="wordmark" href="/">House rules quiz</a>
+      <nav aria-label="Pages">
+        <a class="button is-quiet" href="/desk#arrivals">Front desk</a>
+        <a class="button is-quiet" href="/monitor">Agent dashboard</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h1>House rules, clear <em>before check-in</em></h1>
+          <p class="lead">
+            An AI agent turns the rules page of a building into a short quiz. The guest answers on the phone, and the
+            front desk sees which rules to explain.
+          </p>
+          <p class="actions">
+            <a class="button" href="/desk#arrivals">Open the front desk</a>
+            <a class="button is-quiet" href="/monitor">Open the agent dashboard</a>
+          </p>
+        </div>
+        <div class="scene" aria-hidden="true">
+          <div class="phone">
+            <p class="count">Question 2 of 6</p>
+            <div class="bar-steps"><i class="is-done"></i><i class="is-now"></i><i></i><i></i><i></i><i></i></div>
+            <p class="ask-line">Your friends want to stay until 11:00 PM. What do they need?</p>
+            <p class="pick">Nothing, visitors are always welcome</p>
+            <p class="pick is-picked">Register at the front desk with an ID</p>
+            <p class="pick">Your door code</p>
+          </div>
+          <div class="note">
+            <p class="eyebrow">Arrives today</p>
+            <p><strong>BOOK-1042</strong></p>
+            <p><span class="chip is-amber">Explain 1 rule</span></p>
+            <p class="rule-text">Street parking is metered from 8:00 AM to 8:00 PM.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2>What happens, step by step</h2>
+        <ol class="steps">
+          <li>
+            <p class="who">Agent</p>
+            <h3>Writes the quiz</h3>
+            <p>It reads the rules page. One AI writes the questions, and an AI from another company checks them.</p>
+          </li>
+          <li>
+            <p class="who">Front desk</p>
+            <h3>Sends the link</h3>
+            <p>One link per booking, made by hand or by the booking system.</p>
+          </li>
+          <li>
+            <p class="who">Guest</p>
+            <h3>Answers on the phone</h3>
+            <p>It takes two minutes. Any score is fine, everybody can check in.</p>
+          </li>
+          <li>
+            <p class="who">Front desk</p>
+            <h3>Explains what was missed</h3>
+            <p>On the day of arrival it sees the exact rules to say.</p>
+          </li>
+          <li>
+            <p class="who">Operations and IT</p>
+            <h3>Make it better</h3>
+            <p>Operations rewrites the rules that many guests get wrong. IT watches if the AI works well.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="band">
+        <h2>Where do I go?</h2>
+        <div class="doors">
+          <div>
+            <h3>I am a guest</h3>
+            <p>Open the link in your message. You need no account and no app.</p>
+            <p class="quiet">Only trying it out? Open the front desk and press “Try it as a guest”.</p>
+          </div>
+          <div>
+            <h3>I work at the front desk</h3>
+            <p>See who arrives today, what to explain, and answer questions about the rules.</p>
+            <p><a href="/desk#arrivals">Go to Arrivals</a></p>
+          </div>
+          <div>
+            <h3>I run the building</h3>
+            <p>See which rules guests get wrong most, and read every question of the quiz.</p>
+            <p><a href="/desk#missed">Go to Most missed rules</a></p>
+          </div>
+          <div>
+            <h3>I work in IT</h3>
+            <p>See if the AI models answer, how good their questions are, and what to do when something fails.</p>
+            <p><a href="/monitor">Go to the agent dashboard</a> or <a href="/docs">read the REST API</a></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>A demo with made-up buildings and guests. It is not an official page of any hotel or building.</p>
+    </footer>
+  </body>
+</html>

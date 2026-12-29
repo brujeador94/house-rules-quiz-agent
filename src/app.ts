@@ -27,7 +27,7 @@ import { readGoldResult } from './services/gold-result.ts';
 import { readMonitoring } from './services/monitoring-service.ts';
 import { createQuestionService } from './services/question-service.ts';
 import { createQuizService } from './services/quiz-service.ts';
-import { listBuildings, saveBuilding } from './store/buildings.ts';
+import { findBuilding, listBuildings, saveBuilding } from './store/buildings.ts';
 import type { Database } from './store/database.ts';
 import { insertCall } from './store/reports.ts';
 
@@ -103,7 +103,7 @@ export async function buildApp(options: {
         name: 'write quiz',
         tags: [building.id, audience, origin],
         version: PROMPT_VERSION,
-        input: { building: building.name, strategy, audience },
+        input: { building: findBuilding(db, building.id)?.name ?? building.id, strategy, audience },
         output: questions.map(({ prompt, options, correctOptionIds }) => ({ prompt, options, correctOptionIds })),
         metadata: { quizId: id, fromModel: report.acceptedFromModel, atOnce: report.acceptedAtOnce, independentCheck: report.independentCheck },
         warning: report.stoppedBecause,
@@ -158,7 +158,7 @@ export async function buildApp(options: {
     openapi: {
       info: {
         title: 'House rules quiz agent',
-        version: '1.2.0',
+        version: '1.4.1',
         description: 'Turns the house rules of a building into a scored quiz for guests.',
       },
       components: {
@@ -206,6 +206,7 @@ export async function buildApp(options: {
     hasModels: config.models.length > 0,
     timeLimitMs: config.generationDeadlineMs,
     tracesUrl: () => langfuse?.tracesUrl() ?? null,
+    langfuseProblem: () => langfuse?.problem() ?? null,
     gold: readGoldResult(),
     now,
   };
@@ -243,19 +244,21 @@ export async function buildApp(options: {
 
   await app.register(serveStatic, { root: fileURLToPath(new URL('../web', import.meta.url)), serve: false });
   const pages: Record<string, string> = {
+    '/': 'home.html',
     '/quiz': 'quiz.html',
     '/desk': 'desk.html',
     '/monitor': 'monitor.html',
     '/assets/styles.css': 'styles.css',
-    '/assets/overpass.woff2': 'fonts/overpass.woff2',
   };
+  for (const font of ['jost', 'jost-italic', 'hanken-grotesk', 'space-mono']) {
+    pages[`/assets/${font}.woff2`] = `fonts/${font}.woff2`;
+  }
   for (const script of ['quiz', 'desk', 'guests', 'monitor', 'staff', 'shared']) {
     pages[`/assets/${script}.js`] = `dist/web/${script}.js`;
   }
   for (const [path, file] of Object.entries(pages)) {
     app.get(path, { schema: { hide: true } }, (_request, reply) => reply.sendFile(file));
   }
-  app.get('/', { schema: { hide: true } }, (_request, reply) => reply.redirect('/desk'));
 
   // Prepare every building at start, so nobody waits later and a wrong address shows up in the log
   // now. One after the other: free model plans have a limit per minute.
