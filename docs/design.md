@@ -169,7 +169,7 @@ The numbers are first guesses and need real traffic.
 **Langfuse** is for whoever changes a prompt. Each run is one trace with every step, prompt, reply, time and
 token count, tagged with the building and the prompt version. The link stands next to each quiz on the
 dashboard. It is on when both keys are in `.env`. It receives rules, questions and replies of models,
-and nothing about a guest.
+and the questions that guests ask, with emails and phone numbers masked. No booking and no score goes there.
 
 **Before a prompt changes**, `npm run gold` shows whether bad questions still get stopped. See
 [gold/README.md](../gold/README.md).
